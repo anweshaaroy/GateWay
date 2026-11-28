@@ -96,8 +96,8 @@ export default function LoginModal({ isOpen, onLogin, onClose }) {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white text-slate-900 rounded-3xl shadow-2xl border border-slate-100 max-w-lg w-full p-8 md:p-9 relative">
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+      <div className="bg-white text-slate-900 rounded-3xl shadow-2xl border border-slate-100 max-w-lg w-full p-5 sm:p-8 md:p-9 relative max-h-[94vh] overflow-y-auto">
         {/* Optional Modal Close Button */}
         {onClose && (
           <button
@@ -171,13 +171,13 @@ export default function LoginModal({ isOpen, onLogin, onClose }) {
                         setResidentType(id);
                         setErrorMsg("");
                       }}
-                      className={`flex items-center justify-center space-x-2 py-3 px-3 rounded-xl border text-[15px] transition-all duration-150 cursor-pointer ${
+                      className={`flex flex-col sm:flex-row items-center justify-center sm:space-x-1.5 py-2.5 sm:py-3 px-1.5 sm:px-3 rounded-xl border text-xs sm:text-[14px] transition-all duration-150 cursor-pointer ${
                         isSelected
                           ? "border-sky-600 bg-sky-50 text-sky-700 shadow-sm ring-2 ring-sky-600/30 font-bold"
                           : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 font-semibold"
                       }`}
                     >
-                      <Icon className="w-4.5 h-4.5 shrink-0" />
+                      <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5 shrink-0 mb-1 sm:mb-0" />
                       <span>{label}</span>
                     </button>
                   );

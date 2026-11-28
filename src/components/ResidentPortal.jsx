@@ -456,7 +456,7 @@ export default function ResidentPortal({ activeUser, onPassCreated, activePass, 
       {/* Right Column: Pass Preview Card */}
       <div className="lg:col-span-5 flex flex-col items-center justify-center">
         {activePass ? (
-          <div className="w-full max-w-sm bg-gradient-to-b from-slate-900 to-slate-950 rounded-3xl p-6 text-white shadow-xl border border-slate-700 relative overflow-hidden">
+          <div className="w-full max-w-sm bg-gradient-to-b from-slate-900 to-slate-950 rounded-3xl p-4 sm:p-6 text-white shadow-xl border border-slate-700 relative overflow-hidden">
             <div className="flex justify-between items-center pb-3 border-b border-slate-700">
               <span className="text-xs font-bold uppercase tracking-wider text-sky-400">
                 CAMPUS VISITOR PASS

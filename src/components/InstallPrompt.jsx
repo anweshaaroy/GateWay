@@ -70,7 +70,7 @@ export default function InstallPrompt() {
   return (
     <aside
       aria-label="App installation notification"
-      className="fixed bottom-6 right-6 w-96 max-w-[calc(100vw-3rem)] bg-white border border-sky-100 rounded-2xl shadow-2xl p-4 z-[60] flex items-center justify-between space-x-3 transition-all animate-bounce hover:animate-none"
+      className="fixed bottom-6 right-6 w-96 max-w-[calc(100vw-3rem)] bg-white border border-sky-100 rounded-2xl shadow-2xl p-4 z-30 flex items-center justify-between space-x-3 transition-all animate-bounce hover:animate-none"
     >
       <div className="flex items-center space-x-3">
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md">

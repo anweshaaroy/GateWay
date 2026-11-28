@@ -272,7 +272,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-800 flex flex-col font-sans">
+    <div className="min-h-screen bg-slate-100 text-slate-800 flex flex-col font-sans overflow-x-hidden w-full max-w-full">
       <LoginModal isOpen={!currentUser} onLogin={handleLogin} />
 
       {currentUser && (
@@ -285,7 +285,7 @@ export default function App() {
                 </div>
                 <div>
                   <h1 className="font-black text-xl sm:text-2xl leading-tight text-slate-900 tracking-tight">GateWay</h1>
-                  <p className="text-xs sm:text-sm text-slate-500 font-medium">Smart Campus Access &amp; Pre-Approval System</p>
+                  <p className="text-xs sm:text-sm text-slate-500 font-medium truncate max-w-[170px] xs:max-w-[220px] sm:max-w-none">Smart Campus Access &amp; Pre-Approval System</p>
                 </div>
               </div>
 
@@ -354,10 +354,10 @@ export default function App() {
             )}
           </main>
 
-          {/* Institutional Campus Security Footer — Slim Single Line */}
-          <footer className="mt-8 border-t border-slate-200/90 bg-white py-3 px-4 sm:px-6 shadow-2xs">
-            <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2.5 text-xs text-slate-500">
-              <div className="flex items-center space-x-2 whitespace-nowrap">
+          {/* Institutional Campus Security Footer — Responsive Single Line on Desktop, Clean Wrap on Mobile */}
+          <footer className="mt-8 border-t border-slate-200/90 bg-white py-3.5 px-4 sm:px-6 shadow-2xs w-full overflow-hidden">
+            <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-slate-500 text-center md:text-left">
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-2.5 gap-y-1">
                 <span className="font-bold text-slate-800">
                   © 2026 IIT Ropar GateWay
                 </span>
@@ -365,18 +365,18 @@ export default function App() {
                 <span className="text-slate-600 font-medium">
                   Campus Security &amp; Access System
                 </span>
-                <span className="text-slate-300">|</span>
-                <span className="text-sky-700 font-semibold">
+                <span className="text-slate-300 hidden sm:inline">|</span>
+                <span className="text-sky-700 font-semibold block sm:inline">
                   CS509 PG Software Lab
                 </span>
               </div>
 
-              <div className="flex items-center space-x-3.5 sm:space-x-4 whitespace-nowrap text-xs shrink-0">
-                <span className="text-slate-600 shrink-0">
+              <div className="flex items-center justify-center space-x-3.5 sm:space-x-4 text-xs">
+                <span className="text-slate-600">
                   Main Gate: <strong className="text-slate-800 font-mono font-bold">+911881242112</strong>
                 </span>
-                <span className="text-slate-300 shrink-0">•</span>
-                <span className="inline-flex items-center space-x-1.5 font-semibold text-emerald-700 shrink-0">
+                <span className="text-slate-300">•</span>
+                <span className="inline-flex items-center space-x-1.5 font-semibold text-emerald-700">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                   <span>SSL Encrypted</span>
                 </span>
