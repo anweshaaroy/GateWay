@@ -346,7 +346,7 @@ export default function ResidentPortal({ activeUser, onPassCreated, activePass, 
               </div>
             </div>
 
-            <div className="bg-amber-50/50 p-4 rounded-2xl border border-amber-200/90 space-y-3.5 shadow-2xs">
+            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/90 space-y-3.5">
               <div>
                 <label className="block text-sm font-bold text-slate-800 mb-1.5">
                   Host ID Type *
@@ -370,7 +370,7 @@ export default function ResidentPortal({ activeUser, onPassCreated, activePass, 
                   type="file"
                   accept=".jpg,.jpeg,.pdf"
                   onChange={handleHostFile}
-                  className="w-full text-xs sm:text-sm font-medium text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs sm:file:text-sm file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
+                  className="w-full text-xs sm:text-sm font-medium text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs sm:file:text-sm file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 cursor-pointer"
                 />
               </div>
             </div>
