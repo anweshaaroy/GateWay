@@ -293,9 +293,12 @@ export default function App() {
                 <div className="hidden sm:inline-flex items-center space-x-2 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm shadow-2xs">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
                   <span className="text-slate-500 font-medium">Signed in as:</span>
-                  <strong className="text-slate-900 font-bold font-mono">
-                    {currentUser.email} ({currentUser.role?.toUpperCase()})
+                  <strong className="text-slate-900 font-bold tracking-tight">
+                    {currentUser.email}
                   </strong>
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-sky-100 text-sky-800 border border-sky-200 shadow-2xs shrink-0">
+                    {currentUser.role?.toUpperCase()}
+                  </span>
                 </div>
 
                 <div
@@ -304,7 +307,9 @@ export default function App() {
                 >
                   <Clock className="w-4 h-4 text-amber-500 shrink-0" />
                   <span className="text-slate-500 font-medium">Session:</span>
-                  <strong className="font-mono font-bold text-slate-900">{formatSessionTime(timeLeft)}</strong>
+                  <strong className="font-mono font-bold text-amber-800 bg-amber-100/80 border border-amber-200/90 px-1.5 py-0.5 rounded-md text-xs sm:text-sm shadow-2xs">
+                    {formatSessionTime(timeLeft)}
+                  </strong>
                 </div>
 
                 <button
