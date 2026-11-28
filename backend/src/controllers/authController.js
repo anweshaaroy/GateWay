@@ -98,28 +98,32 @@ export const googleLogin = asyncHandler(async (req, res) => {
   const requestedResidentRole = String(req.body.residentType || "student").trim().toLowerCase();
   const entryNumber = String(req.body.entryNumber || "").trim().toUpperCase();
 
-  let assignedRole = privilegedRole;
+  let assignedRole = null;
 
-  // 2. Role Assignment: Demo Mode vs Strict Beta Production Mode
-  if (!assignedRole) {
-    if (selectedRole === "admin" || selectedRole === "guard") {
-      if (isDemoMode) {
-        // Presentation Demo: Allow any verified institutional email to access Admin and Guard roles
-        assignedRole = selectedRole;
-      } else {
-        // Strict Beta/Live: Reject unauthorized attempts to access privileged portals
-        await logRejectedLogin(req, email, "Attempted to select privileged portal without server mapping");
-        throw httpError(403, "This Google account is not configured for the Admin or Guard portal.");
-      }
+  // Role Assignment: Respect the selected portal while enforcing strict server authorization for privileged desks
+  if (selectedRole === "admin") {
+    if (privilegedRole === "admin" || isDemoMode) {
+      assignedRole = "admin";
     } else {
-      if (!residentRoles.has(requestedResidentRole)) {
-        throw httpError(400, "Select Student, Faculty, or Official as the resident category.");
-      }
-      if (requestedResidentRole === "student" && !entryNumber) {
-        throw httpError(400, "Student entry / roll number is required.");
-      }
-      assignedRole = requestedResidentRole;
+      await logRejectedLogin(req, email, "Attempted to select privileged admin portal without server mapping");
+      throw httpError(403, "This Google account is not configured for the Security Admin Desk.");
     }
+  } else if (selectedRole === "guard") {
+    if (privilegedRole === "guard" || isDemoMode) {
+      assignedRole = "guard";
+    } else {
+      await logRejectedLogin(req, email, "Attempted to select privileged guard portal without server mapping");
+      throw httpError(403, "This Google account is not configured for the Security Guard Terminal.");
+    }
+  } else {
+    // Resident Portal requested — accessible by all verified campus members
+    if (!residentRoles.has(requestedResidentRole)) {
+      throw httpError(400, "Select Student, Faculty, or Official as the resident category.");
+    }
+    if (requestedResidentRole === "student" && !entryNumber) {
+      throw httpError(400, "Student entry / roll number is required.");
+    }
+    assignedRole = requestedResidentRole;
   }
 
   let user = await User.findOne({ email });
@@ -145,17 +149,9 @@ export const googleLogin = asyncHandler(async (req, res) => {
   } else {
     user.googleId = payload.sub;
     if (payload.name) user.name = String(payload.name).trim().slice(0, 120);
-    // Only overwrite role for privileged users or in demo mode; otherwise keep existing DB role
-    if (privilegedRole) {
-      user.role = privilegedRole;
-      user.residentType = null;
-      user.entryNumber = null;
-    } else if (isDemoMode) {
-      user.role = assignedRole;
-      user.residentType = residentRoles.has(assignedRole) ? assignedRole : null;
-      user.entryNumber = assignedRole === "student" ? entryNumber : null;
-    }
-    // In strict/production mode, keep user's existing role, residentType, and entryNumber
+    user.role = assignedRole;
+    user.residentType = residentRoles.has(assignedRole) ? assignedRole : null;
+    user.entryNumber = assignedRole === "student" ? entryNumber : null;
   }
   user.lastLoginAt = new Date();
   await user.save();
