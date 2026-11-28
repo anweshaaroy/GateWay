@@ -200,7 +200,7 @@ Open your browser and navigate to `http://localhost:5173`.
 ## 🚀 Production Deployment
 
 ### Frontend (Cloudflare Pages)
-- **Live URL:** `https://gateway-iitrpr.anwesharoy0177.workers.dev`
+- **Live URL:** `https://gateway.iitrpr-portal.workers.dev`
 - **Auto-Deployment:** Connected to GitHub on branch `main`. Any `git push origin main` triggers an automatic build and live update in ~1 minute.
 - **Manual CLI Deploy:**
   ```powershell

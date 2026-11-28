@@ -21,7 +21,7 @@ const app = express();
 const defaultOrigins = [
   "http://localhost:5173",
   "http://localhost:3000",
-  "https://gateway-iitrpr.anwesharoy0177.workers.dev"
+  "https://gateway.iitrpr-portal.workers.dev"
 ];
 const envOrigins = String(process.env.CLIENT_URL || "")
   .split(",")
