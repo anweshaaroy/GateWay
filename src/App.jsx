@@ -5,7 +5,7 @@ import AdminDesk from "./components/AdminDesk";
 import GuardTerminal from "./components/GuardTerminal";
 import { LargeDocModal, QrGeneratedModal } from "./components/Modals";
 import InstallPrompt from "./components/InstallPrompt";
-import { ShieldCheck, LogOut, Clock, ExternalLink } from "lucide-react";
+import { ShieldCheck, LogOut, Clock } from "lucide-react";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000/api";
 const SESSION_DURATION_MS = 10 * 60 * 1000; // 10 minutes session limit
@@ -349,41 +349,30 @@ export default function App() {
             )}
           </main>
 
-          {/* Institutional Campus Security Footer */}
-          <footer className="mt-14 sm:mt-20 border-t border-slate-200 bg-white py-6 sm:py-8 px-4 sm:px-8 shadow-xs">
-            <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8 text-xs sm:text-sm text-slate-500">
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-2 text-center md:text-left">
-                <span className="font-extrabold text-slate-900 tracking-tight text-sm sm:text-base">
+          {/* Institutional Campus Security Footer — Slim Single Line */}
+          <footer className="mt-8 border-t border-slate-200/90 bg-white py-3 px-4 sm:px-6 shadow-2xs">
+            <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2.5 text-xs text-slate-500">
+              <div className="flex items-center space-x-2 whitespace-nowrap">
+                <span className="font-bold text-slate-800">
                   © 2026 IIT Ropar GateWay
                 </span>
-                <span className="text-slate-300 hidden sm:inline">•</span>
+                <span className="text-slate-300">•</span>
                 <span className="text-slate-600 font-medium">
-                  Campus Security &amp; Access System
+                  Campus Security
                 </span>
-                <span className="text-slate-300 hidden sm:inline">|</span>
-                <span className="inline-flex items-center text-sky-800 font-bold bg-sky-50 px-3 py-1 rounded-lg border border-sky-200/80 text-xs shadow-2xs">
+                <span className="text-slate-300">|</span>
+                <span className="text-sky-700 font-semibold">
                   CS509 PG Software Lab
                 </span>
               </div>
 
-              <div className="flex items-center flex-wrap justify-center md:justify-end gap-x-5 gap-y-2.5 text-xs sm:text-sm">
-                <a
-                  href="https://forms.gle/43Zf8w38P7WkWqU89"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-bold text-sky-700 hover:text-sky-800 bg-sky-50/70 hover:bg-sky-100 px-3 py-1 rounded-lg border border-sky-200/70 transition inline-flex items-center space-x-1.5 shadow-2xs"
-                  title="Submit feedback or report an issue"
-                >
-                  <span>Send feedback</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-                <span className="text-slate-300 hidden md:inline">•</span>
-                <span className="text-slate-600 font-medium">
-                  Main Gate Security: <strong className="text-slate-900 font-mono font-bold">+91 1881 242 112</strong>
+              <div className="flex items-center space-x-3.5 sm:space-x-4 whitespace-nowrap text-xs shrink-0">
+                <span className="text-slate-600 shrink-0">
+                  Main Gate: <strong className="text-slate-800 font-mono font-bold">+911881242112</strong>
                 </span>
-                <span className="text-slate-300 hidden md:inline">•</span>
-                <span className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs shadow-2xs">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span className="text-slate-300 shrink-0">•</span>
+                <span className="inline-flex items-center space-x-1.5 font-semibold text-emerald-700 shrink-0">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                   <span>SSL Encrypted</span>
                 </span>
               </div>
