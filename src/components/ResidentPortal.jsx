@@ -517,13 +517,19 @@ export default function ResidentPortal({ activeUser, onPassCreated, activePass, 
               <div className="flex justify-between">
                 <span className="text-slate-400">Visitor ID:</span>
                 <span className="font-mono text-emerald-400 font-semibold">
-                  {activePass.idType}: {activePass.idNumber}
+                  {activePass.idType === "Aadhaar Card"
+                    ? "Aadhaar Card (Masked)"
+                    : `${activePass.idType}: ${activePass.idNumber}`}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-400">Total Headcount:</span>
+                <span className="text-slate-400">Total Visitors:</span>
                 <span className="font-semibold text-emerald-300 flex items-center space-x-1.5">
-                  <span>{activePass.totalVisitors || (1 + (Number(activePass.accompanyingCount) || 0))} Persons</span>
+                  <span>
+                    {(activePass.totalVisitors || (1 + (Number(activePass.accompanyingCount) || 0))) === 1
+                      ? "1 Person (Solo)"
+                      : `${activePass.totalVisitors || (1 + (Number(activePass.accompanyingCount) || 0))} Persons`}
+                  </span>
                   {(Number(activePass.accompanyingCount) || 0) > 0 && (
                     <span className="text-[10px] bg-sky-500/20 text-sky-300 px-1.5 py-0.5 rounded border border-sky-400/30">
                       👥 1+{activePass.accompanyingCount} Group
@@ -541,19 +547,23 @@ export default function ResidentPortal({ activeUser, onPassCreated, activePass, 
                 <span className="font-semibold text-slate-300">{activePass.hostAddress}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Host ID Proof:</span>
+                <span className="text-slate-400">Host ID:</span>
                 <span className="font-semibold text-amber-300">{activePass.hostIdDocType}</span>
               </div>
               <div className="border-t border-slate-700/60 my-1 pt-1"></div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Stay Window:</span>
+                <span className="text-slate-400">Validity Period:</span>
                 <span className="font-semibold text-amber-300">
-                  {activePass.arrivalDate} to {activePass.exitDate}
+                  {activePass.arrivalDate === activePass.exitDate
+                    ? `${activePass.arrivalDate} (Single Day)`
+                    : `${activePass.arrivalDate} to ${activePass.exitDate}`}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">Duration:</span>
-                <span className="font-semibold text-slate-200">{activePass.durationDays} Days</span>
+                <span className="font-semibold text-slate-200">
+                  {Number(activePass.durationDays) === 1 ? "1 Day" : `${activePass.durationDays} Days`}
+                </span>
               </div>
             </div>
 
@@ -597,7 +607,7 @@ export default function ResidentPortal({ activeUser, onPassCreated, activePass, 
                 <MailCheck className="w-3.5 h-3.5" />
                 <span>
                   {activePass.approvalStatus === "Approved"
-                    ? "Send e-Pass"
+                    ? "Email Digital Pass"
                     : activePass.approvalStatus === "Rejected"
                     ? "Request Rejected"
                     : "Awaiting Admin Clearance"}
