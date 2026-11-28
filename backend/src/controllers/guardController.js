@@ -5,6 +5,7 @@ import { createQrToken, createUniquePasscode, createUniqueVisitorId } from "../u
 import { findVisitorByIdOrCode, isWithinVisitDates, timeLabel } from "../utils/visitorLookup.js";
 import { writeAudit } from "../utils/audit.js";
 import { sendApprovedPassEmail } from "../services/passEmail.js";
+import { persistFileToDatabase } from "./visitorController.js";
 
 function eligibilityForNextAction(visitor) {
   if (visitor.approvalStatus !== "Approved") return { allowed: false, action: null, reason: "Pass has not been approved." };
@@ -85,6 +86,9 @@ export const createSpotPass = asyncHandler(async (req, res) => {
   }
 
   const visitorFile = req.files?.visitorFile?.[0] || req.files?.idDocFile?.[0] || req.file;
+  if (visitorFile) {
+    await persistFileToDatabase(visitorFile);
+  }
   const idDocName = visitorFile ? visitorFile.originalname : String(body.idDocName || "").slice(0, 160);
   const idDocUrl = visitorFile ? `/documents/${encodeURIComponent(visitorFile.filename)}` : null;
 

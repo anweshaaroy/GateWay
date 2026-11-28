@@ -22,6 +22,7 @@ export function LargeDocModal({ isOpen, onClose, docData }) {
   const [scale, setScale] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [blobUrl, setBlobUrl] = useState(null);
+  const [fullOpenUrl, setFullOpenUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -46,6 +47,7 @@ export function LargeDocModal({ isOpen, onClose, docData }) {
   useEffect(() => {
     if (!isOpen || !docData?.fileUrl) {
       setBlobUrl(null);
+      setFullOpenUrl("");
       setErrorMsg("");
       setLoading(false);
       return;
@@ -68,13 +70,30 @@ export function LargeDocModal({ isOpen, onClose, docData }) {
       // If already a local blob/data URL, render immediately
       if (targetUrl.startsWith("blob:") || targetUrl.startsWith("data:")) {
         setBlobUrl(targetUrl);
+        setFullOpenUrl(targetUrl);
         setLoading(false);
         return;
       }
 
       const token =
+        localStorage.getItem("gateway_token") ||
         localStorage.getItem("token") ||
         localStorage.getItem("authToken");
+
+      // Build authenticated URL with token query param for fullscreen / fallback
+      let authenticatedUrl = targetUrl;
+      if (token && targetUrl.includes("/documents/")) {
+        try {
+          const parsed = new URL(targetUrl, window.location.origin);
+          if (!parsed.searchParams.has("token")) {
+            parsed.searchParams.set("token", token);
+          }
+          authenticatedUrl = parsed.toString();
+        } catch {
+          authenticatedUrl = `${targetUrl}?token=${encodeURIComponent(token)}`;
+        }
+      }
+      setFullOpenUrl(authenticatedUrl);
 
       try {
         const res = await fetch(targetUrl, {
@@ -82,6 +101,16 @@ export function LargeDocModal({ isOpen, onClose, docData }) {
         });
 
         if (!res.ok) {
+          if (res.status === 404) {
+            throw new Error(
+              "Document file not found on server (404). Files uploaded prior to the latest server redeployment were cleared from temporary server disk. All future uploads are now saved permanently in MongoDB Atlas."
+            );
+          }
+          if (res.status === 401 || res.status === 403) {
+            throw new Error(
+              "Session expired or unauthorized (401/403). Please sign in again with your authorized credentials."
+            );
+          }
           throw new Error(`Server returned ${res.status}: ${res.statusText}`);
         }
 
@@ -94,8 +123,7 @@ export function LargeDocModal({ isOpen, onClose, docData }) {
         if (!active) return;
         console.error("Document fetch error:", err);
         setErrorMsg(err.message || "Could not load document preview.");
-        // Fallback to target URL
-        setBlobUrl(targetUrl);
+        setBlobUrl(null);
       } finally {
         if (active) setLoading(false);
       }
@@ -113,7 +141,7 @@ export function LargeDocModal({ isOpen, onClose, docData }) {
 
   if (!isOpen || !docData) return null;
 
-  const currentPreviewUrl = blobUrl || docData.fileUrl;
+  const currentPreviewUrl = blobUrl;
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
@@ -169,9 +197,9 @@ export function LargeDocModal({ isOpen, onClose, docData }) {
               </div>
             )}
 
-            {currentPreviewUrl && (
+            {(currentPreviewUrl || fullOpenUrl) && !errorMsg && (
               <a
-                href={currentPreviewUrl}
+                href={currentPreviewUrl || fullOpenUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 download={docData.fileName || "document"}
@@ -219,22 +247,21 @@ export function LargeDocModal({ isOpen, onClose, docData }) {
               <p className="text-sm font-semibold text-slate-700">Loading document securely from server...</p>
               <p className="text-xs text-slate-400">Verifying security clearance credentials</p>
             </div>
-          ) : errorMsg && !blobUrl ? (
-            <div className="bg-white rounded-2xl border border-rose-200 p-8 text-center space-y-3 max-w-md shadow-sm">
-              <AlertCircle className="w-10 h-10 text-rose-500 mx-auto" />
-              <h4 className="font-bold text-sm text-slate-800">Could not preview document inline</h4>
-              <p className="text-xs text-slate-500 leading-relaxed">{errorMsg}</p>
-              {currentPreviewUrl && (
-                <a
-                  href={currentPreviewUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center space-x-1.5 px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold rounded-xl shadow-sm transition"
+          ) : errorMsg ? (
+            <div className="bg-white rounded-2xl border border-rose-200 p-8 text-center space-y-3 max-w-lg shadow-sm mx-4">
+              <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center mx-auto text-rose-600">
+                <AlertCircle className="w-6 h-6" />
+              </div>
+              <h4 className="font-bold text-base text-slate-800">Document Unavailable</h4>
+              <p className="text-xs text-slate-600 leading-relaxed max-w-md mx-auto">{errorMsg}</p>
+              <div className="pt-2 flex items-center justify-center space-x-2">
+                <button
+                  onClick={handleModalClose}
+                  className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition cursor-pointer"
                 >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  <span>Open Document in New Tab</span>
-                </a>
-              )}
+                  Dismiss Viewer
+                </button>
+              </div>
             </div>
           ) : currentPreviewUrl ? (
             isImage ? (

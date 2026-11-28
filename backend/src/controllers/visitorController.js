@@ -1,9 +1,31 @@
+import fs from "node:fs/promises";
 import Visitor from "../models/Visitor.js";
 import User from "../models/User.js";
+import DocumentFile from "../models/DocumentFile.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { httpError } from "../utils/httpError.js";
 import { createQrToken, createUniquePasscode, createUniqueVisitorId } from "../utils/createCodes.js";
 import { writeAudit } from "../utils/audit.js";
+
+export async function persistFileToDatabase(file) {
+  if (!file || !file.path) return;
+  try {
+    const buffer = await fs.readFile(file.path);
+    await DocumentFile.findOneAndUpdate(
+      { filename: file.filename },
+      {
+        filename: file.filename,
+        originalName: file.originalname,
+        mimetype: file.mimetype,
+        size: file.size,
+        data: buffer,
+      },
+      { upsert: true, new: true }
+    );
+  } catch (err) {
+    console.error("Failed to persist uploaded document to MongoDB Atlas:", err);
+  }
+}
 
 function isDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return false;
@@ -66,6 +88,10 @@ export const createVisitorRequest = asyncHandler(async (req, res) => {
   const hostFile = req.files?.hostFile?.[0];
   if (!visitorFile) throw httpError(400, "Upload the visitor ID proof.");
   if (!hostFile) throw httpError(400, "Upload the host ID proof.");
+  await Promise.all([
+    persistFileToDatabase(visitorFile),
+    persistFileToDatabase(hostFile),
+  ]);
   const visitorProof = fileInfo(visitorFile);
   const hostProof = fileInfo(hostFile);
   const durationDays = Math.round((new Date(`${exitDate}T00:00:00Z`) - new Date(`${arrivalDate}T00:00:00Z`)) / 86400000) + 1;
