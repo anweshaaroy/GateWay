@@ -358,7 +358,7 @@ export default function App() {
                 </span>
                 <span className="text-slate-300">•</span>
                 <span className="text-slate-600 font-medium">
-                  Campus Security
+                  Campus Security &amp; Access System
                 </span>
                 <span className="text-slate-300">|</span>
                 <span className="text-sky-700 font-semibold">
