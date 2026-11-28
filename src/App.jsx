@@ -350,40 +350,40 @@ export default function App() {
           </main>
 
           {/* Institutional Campus Security Footer */}
-          <footer className="mt-auto border-t border-slate-200/90 bg-white/90 backdrop-blur-xs py-4 px-4 sm:px-6">
-            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1 text-center sm:text-left">
-                <span className="font-semibold text-slate-700">
+          <footer className="mt-auto border-t border-slate-200/90 bg-white/95 backdrop-blur-xs py-4.5 px-4 sm:px-6 shadow-2xs">
+            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2.5 gap-y-1.5 text-center sm:text-left">
+                <span className="font-bold text-slate-800">
                   © 2026 IIT Ropar GateWay
                 </span>
                 <span className="text-slate-300 hidden sm:inline">•</span>
-                <span className="text-slate-600">
+                <span className="text-slate-600 font-medium">
                   Campus Security &amp; Access System
                 </span>
                 <span className="text-slate-300 hidden sm:inline">|</span>
-                <span className="text-sky-700 font-semibold">
+                <span className="text-sky-700 font-bold bg-sky-50/80 px-2 py-0.5 rounded-lg border border-sky-200/70 text-xs">
                   CS509 PG Software Lab
                 </span>
               </div>
 
-              <div className="flex items-center flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
+              <div className="flex items-center flex-wrap justify-center gap-x-4 gap-y-1.5 text-xs sm:text-sm">
                 <a
                   href="https://forms.gle/43Zf8w38P7WkWqU89"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-bold text-sky-700 hover:text-sky-800 hover:underline inline-flex items-center space-x-1 transition"
+                  className="font-bold text-sky-700 hover:text-sky-800 hover:underline inline-flex items-center space-x-1.5 transition"
                   title="Submit feedback or report an issue"
                 >
                   <span>Send feedback</span>
-                  <ExternalLink className="w-3 h-3" />
+                  <ExternalLink className="w-3.5 h-3.5" />
                 </a>
                 <span className="text-slate-300 hidden sm:inline">•</span>
                 <span className="text-slate-600">
-                  Main Gate Security: <strong className="text-slate-800 font-mono">+91 1881 242 112</strong>
+                  Main Gate Security: <strong className="text-slate-800 font-mono font-bold">+91 1881 242 112</strong>
                 </span>
                 <span className="text-slate-300 hidden sm:inline">•</span>
-                <span className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-[11px]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                   <span>SSL Encrypted</span>
                 </span>
               </div>
