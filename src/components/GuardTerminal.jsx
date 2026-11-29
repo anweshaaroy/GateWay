@@ -1168,15 +1168,15 @@ export default function GuardTerminal({ visitors = [], onStatusChange, onAddVisi
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-100/90 text-slate-800 text-sm font-bold border-b border-slate-200">
               <tr>
-                <th className="py-3.5 px-4 whitespace-nowrap">Passcode</th>
-                <th className="py-3.5 px-4 whitespace-nowrap">Visitor</th>
-                <th className="py-3.5 px-4 whitespace-nowrap">Host Details</th>
-                <th className="py-3.5 px-4 whitespace-nowrap">Purpose</th>
-                <th className="py-3.5 px-4 text-center whitespace-nowrap">Clearance</th>
-                <th className="py-3.5 px-4 text-center whitespace-nowrap">Gate Status</th>
-                <th className="py-3.5 px-4 text-center whitespace-nowrap">Check-In</th>
-                <th className="py-3.5 px-4 text-center whitespace-nowrap">Check-Out</th>
-                <th className="py-3.5 px-4 text-right whitespace-nowrap">Actions</th>
+                <th className="py-3.5 px-3 lg:px-4 whitespace-nowrap">Passcode</th>
+                <th className="py-3.5 px-3 lg:px-4 whitespace-nowrap">Visitor</th>
+                <th className="py-3.5 px-3 lg:px-4 whitespace-nowrap">Host Details</th>
+                <th className="py-3.5 px-3 lg:px-4 whitespace-nowrap">Purpose</th>
+                <th className="py-3.5 px-3 lg:px-4 text-center whitespace-nowrap">Clearance</th>
+                <th className="py-3.5 px-3 lg:px-4 text-center whitespace-nowrap">Gate Status</th>
+                <th className="py-3.5 px-3 lg:px-4 text-center whitespace-nowrap">Check-In</th>
+                <th className="py-3.5 px-3 lg:px-4 text-center whitespace-nowrap">Check-Out</th>
+                <th className="py-3.5 px-3 lg:px-4 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -1198,7 +1198,7 @@ export default function GuardTerminal({ visitors = [], onStatusChange, onAddVisi
                         overstay ? "bg-rose-50/60" : ""
                       } ${item.blacklisted ? "bg-red-50/80" : ""}`}
                     >
-                      <td className="py-3.5 px-4 whitespace-nowrap">
+                      <td className="py-3.5 px-3 lg:px-4 whitespace-nowrap">
                         <span className="font-mono font-black text-base text-sky-900 bg-sky-50 px-2.5 py-1 rounded-lg border border-sky-200/90 shadow-2xs inline-block">
                           {item.passcode}
                         </span>
@@ -1209,7 +1209,7 @@ export default function GuardTerminal({ visitors = [], onStatusChange, onAddVisi
                           </span>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 min-w-[170px]">
+                      <td className="py-3.5 px-3 lg:px-4 min-w-[150px] xl:min-w-0">
                         <div className="flex items-center space-x-1.5">
                           <span className="font-bold text-slate-900 text-sm sm:text-base">{item.name}</span>
                           {(item.totalVisitors > 1 || (Number(item.accompanyingCount) || 0) > 0) && (
@@ -1223,7 +1223,7 @@ export default function GuardTerminal({ visitors = [], onStatusChange, onAddVisi
                         </div>
                         <div className="text-xs sm:text-sm text-slate-600 font-medium truncate max-w-[180px]">{item.email}</div>
                       </td>
-                      <td className="py-3.5 px-4 min-w-[210px]">
+                      <td className="py-3.5 px-3 lg:px-4 min-w-[170px] xl:min-w-0">
                         <div className="font-bold text-slate-900 text-sm sm:text-base whitespace-nowrap">
                           {item.hostName}
                         </div>
@@ -1232,13 +1232,13 @@ export default function GuardTerminal({ visitors = [], onStatusChange, onAddVisi
                         )}
                         <div className="text-slate-500 text-xs font-medium">{item.hostIdDocType || "Campus Host"}</div>
                       </td>
-                      <td className="py-3.5 px-4 text-sm min-w-[140px]">
+                      <td className="py-3.5 px-3 lg:px-4 text-sm min-w-[130px] xl:min-w-0">
                         <span className="font-semibold text-slate-800 text-xs sm:text-sm">{item.purpose}</span>
                         <div className="text-xs text-slate-500 font-medium mt-0.5 whitespace-nowrap">
                           {item.arrivalDate} ➔ {item.exitDate}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                      <td className="py-3.5 px-3 lg:px-4 text-center whitespace-nowrap">
                         <span
                           className={`inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap shadow-2xs ${
                             item.approvalStatus === "Approved"
@@ -1249,7 +1249,7 @@ export default function GuardTerminal({ visitors = [], onStatusChange, onAddVisi
                           {item.approvalStatus}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                      <td className="py-3.5 px-3 lg:px-4 text-center whitespace-nowrap">
                         <div className="inline-flex items-center space-x-1.5 flex-wrap gap-1 justify-center">
                           <span
                             className={`inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap shadow-2xs ${
@@ -1269,7 +1269,7 @@ export default function GuardTerminal({ visitors = [], onStatusChange, onAddVisi
                           )}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                      <td className="py-3.5 px-3 lg:px-4 text-center whitespace-nowrap">
                         {item.checkInTime && item.checkInTime !== "—" ? (
                           <span className="inline-flex items-center space-x-1.5 text-emerald-800 font-bold font-mono text-xs sm:text-sm bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
                             <Clock className="w-3.5 h-3.5" />
@@ -1279,7 +1279,7 @@ export default function GuardTerminal({ visitors = [], onStatusChange, onAddVisi
                           <span className="text-slate-400 font-mono text-sm">—</span>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                      <td className="py-3.5 px-3 lg:px-4 text-center whitespace-nowrap">
                         {item.checkOutTime && item.checkOutTime !== "—" ? (
                           <span className="inline-flex items-center space-x-1.5 text-slate-800 font-bold font-mono text-xs sm:text-sm bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
                             <Clock className="w-3.5 h-3.5" />
@@ -1289,7 +1289,7 @@ export default function GuardTerminal({ visitors = [], onStatusChange, onAddVisi
                           <span className="text-slate-400 font-mono text-sm">—</span>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <td className="py-3.5 px-3 lg:px-4 text-right whitespace-nowrap">
                         {isActionLoading ? (
                           <Loader2 className="w-5 h-5 animate-spin text-slate-400 inline-block" />
                         ) : item.approvalStatus === "Approved" && !item.blacklisted ? (

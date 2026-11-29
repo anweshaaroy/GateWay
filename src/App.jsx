@@ -278,7 +278,7 @@ export default function App() {
       {currentUser && (
         <>
           <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-            <div className="max-w-7xl mx-auto px-3 sm:px-6 min-h-[58px] sm:min-h-[72px] py-2 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
+            <div className="w-full max-w-[1720px] 2xl:max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-8 min-h-[58px] sm:min-h-[72px] py-2 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
               <div className="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
                 <div className="w-9 h-9 sm:w-11 sm:h-11 bg-sky-600 text-white rounded-lg sm:rounded-xl shadow-xs flex items-center justify-center shrink-0">
                   <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -324,7 +324,7 @@ export default function App() {
             </div>
           </header>
 
-          <main className="max-w-7xl mx-auto px-4 py-6 flex-1 w-full">
+          <main className="w-full max-w-[1720px] 2xl:max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6 flex-1">
             {activeTab === "resident" && (
               <ResidentPortal
                 activeUser={currentUser}
@@ -356,7 +356,7 @@ export default function App() {
 
           {/* Institutional Campus Security Footer — Responsive Single Line on Desktop, Clean Wrap on Mobile */}
           <footer className="mt-8 border-t border-slate-200/90 bg-white py-3.5 px-4 sm:px-6 shadow-2xs w-full overflow-hidden">
-            <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-slate-500 text-center md:text-left">
+            <div className="w-full max-w-[1720px] 2xl:max-w-[1920px] mx-auto flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-slate-500 text-center md:text-left">
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-2.5 gap-y-1">
                 <span className="font-bold text-slate-800">
                   © 2026 IIT Ropar GateWay
