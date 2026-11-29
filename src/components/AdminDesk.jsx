@@ -352,28 +352,28 @@ export default function AdminDesk({
   return (
     <div className="space-y-6">
       {/* Top Banner Metric Summary */}
-      <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-black text-slate-900 flex items-center space-x-2.5">
-            <ShieldAlert className="w-6 h-6 text-sky-600 shrink-0" />
+          <h2 className="text-lg sm:text-2xl font-black text-slate-900 flex items-center space-x-2.5">
+            <ShieldAlert className="w-5 h-5 sm:w-6 sm:h-6 text-sky-600 shrink-0" />
             <span>Security Admin Desk</span>
           </h2>
         </div>
-        <div className="flex items-center space-x-2.5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
           <button
             onClick={fetchPasses}
-            className="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition cursor-pointer"
+            className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition cursor-pointer shrink-0"
             title="Refresh passes"
           >
-            <RefreshCw className={`w-5 h-5 ${isLoading ? "animate-spin text-sky-600" : ""}`} />
+            <RefreshCw className={`w-4 h-4 sm:w-5 sm:h-5 ${isLoading ? "animate-spin text-sky-600" : ""}`} />
           </button>
-          <span className="text-sm font-bold px-3.5 py-1.5 bg-amber-100 text-amber-900 rounded-xl border border-amber-300 shadow-2xs">
+          <span className="text-xs sm:text-sm font-bold px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-amber-100 text-amber-900 rounded-lg sm:rounded-xl border border-amber-300 shadow-2xs">
             Pending: {pendingVisitors.length}
           </span>
-          <span className="text-sm font-bold px-3.5 py-1.5 bg-emerald-100 text-emerald-900 rounded-xl border border-emerald-300 shadow-2xs">
+          <span className="text-xs sm:text-sm font-bold px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-emerald-100 text-emerald-900 rounded-lg sm:rounded-xl border border-emerald-300 shadow-2xs">
             Approved: {approvedCount}
           </span>
-          <span className="text-sm font-bold px-3.5 py-1.5 bg-rose-100 text-rose-900 rounded-xl border border-rose-300 shadow-2xs">
+          <span className="text-xs sm:text-sm font-bold px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-rose-100 text-rose-900 rounded-lg sm:rounded-xl border border-rose-300 shadow-2xs">
             Flagged: {blacklistedCount}
           </span>
         </div>

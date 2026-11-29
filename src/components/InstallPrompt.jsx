@@ -70,28 +70,28 @@ export default function InstallPrompt() {
   return (
     <aside
       aria-label="App installation notification"
-      className="fixed bottom-6 right-6 w-96 max-w-[calc(100vw-3rem)] bg-white border border-sky-100 rounded-2xl shadow-2xl p-4 z-30 flex items-center justify-between space-x-3 transition-all animate-bounce hover:animate-none"
+      className="fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-6 sm:right-6 sm:w-96 bg-white border border-sky-100 rounded-2xl shadow-2xl p-3 sm:p-4 z-40 flex items-center justify-between space-x-3 transition-all"
     >
-      <div className="flex items-center space-x-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md">
-          <Download className="w-5 h-5" />
+      <div className="flex items-center space-x-2.5 sm:space-x-3">
+        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md">
+          <Download className="w-4 h-4 sm:w-5 sm:h-5" />
         </div>
         <div>
-          <h4 className="text-sm font-bold text-slate-800 leading-tight">Install GateWay App</h4>
-          <p className="text-xs text-slate-500">1-Click direct install for PC & Android.</p>
+          <h4 className="text-xs sm:text-sm font-bold text-slate-800 leading-tight">Install GateWay App</h4>
+          <p className="text-[11px] sm:text-xs text-slate-500">1-Click direct install for PC & Android.</p>
         </div>
       </div>
 
       <div className="flex items-center space-x-2 shrink-0">
         <button
           onClick={directInstall}
-          className="px-3.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold rounded-lg shadow-sm transition cursor-pointer"
+          className="px-3 sm:px-3.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold rounded-lg shadow-sm transition cursor-pointer"
         >
           Download
         </button>
         <button
           onClick={() => setDismissed(true)}
-          className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition cursor-pointer"
+          className="p-1 sm:p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition cursor-pointer"
           title="Dismiss"
         >
           <X className="w-4 h-4" />

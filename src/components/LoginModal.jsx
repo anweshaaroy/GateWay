@@ -160,7 +160,7 @@ export default function LoginModal({ isOpen, onLogin, onClose }) {
               <label className="block text-[14px] font-bold text-slate-900 mb-2">
                 Resident Category *
               </label>
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                 {residentOptions.map(({ id, label, icon: Icon }) => {
                   const isSelected = residentType === id;
                   return (
@@ -171,14 +171,14 @@ export default function LoginModal({ isOpen, onLogin, onClose }) {
                         setResidentType(id);
                         setErrorMsg("");
                       }}
-                      className={`flex flex-col sm:flex-row items-center justify-center sm:space-x-1.5 py-2.5 sm:py-3 px-1.5 sm:px-3 rounded-xl border text-xs sm:text-[14px] transition-all duration-150 cursor-pointer ${
+                      className={`flex flex-col items-center justify-center gap-1.5 py-2.5 sm:py-3 px-1 sm:px-3 rounded-xl border text-xs sm:text-sm transition-all duration-150 cursor-pointer ${
                         isSelected
                           ? "border-sky-600 bg-sky-50 text-sky-700 shadow-sm ring-2 ring-sky-600/30 font-bold"
                           : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 font-semibold"
                       }`}
                     >
-                      <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5 shrink-0 mb-1 sm:mb-0" />
-                      <span>{label}</span>
+                      <Icon className="w-5 h-5 shrink-0" />
+                      <span className="leading-tight font-bold">{label}</span>
                     </button>
                   );
                 })}

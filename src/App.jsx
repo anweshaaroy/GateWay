@@ -278,22 +278,22 @@ export default function App() {
       {currentUser && (
         <>
           <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-[72px] py-3.5 flex items-center justify-between gap-4">
-              <div className="flex items-center space-x-3 shrink-0">
-                <div className="w-11 h-11 bg-sky-600 text-white rounded-xl shadow-xs flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-6 h-6" />
+            <div className="max-w-7xl mx-auto px-3 sm:px-6 min-h-[58px] sm:min-h-[72px] py-2 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
+              <div className="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
+                <div className="w-9 h-9 sm:w-11 sm:h-11 bg-sky-600 text-white rounded-lg sm:rounded-xl shadow-xs flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
                 <div>
-                  <h1 className="font-black text-xl sm:text-2xl leading-tight text-slate-900 tracking-tight">GateWay</h1>
-                  <p className="text-xs sm:text-sm text-slate-500 font-medium truncate max-w-[170px] xs:max-w-[220px] sm:max-w-none">Smart Campus Access &amp; Pre-Approval System</p>
+                  <h1 className="font-black text-lg sm:text-2xl leading-none text-slate-900 tracking-tight">GateWay</h1>
+                  <p className="hidden sm:block text-xs sm:text-sm text-slate-500 font-medium">Smart Campus Access &amp; Pre-Approval System</p>
                 </div>
               </div>
 
-              <div className="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
-                <div className="hidden sm:inline-flex items-center space-x-2 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm shadow-2xs">
+              <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
+                <div className="hidden lg:inline-flex items-center space-x-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 text-xs sm:text-sm shadow-2xs">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
                   <span className="text-slate-500 font-medium">Signed in as:</span>
-                  <strong className="text-slate-900 font-bold tracking-tight">
+                  <strong className="text-slate-900 font-bold tracking-tight truncate max-w-[150px] xl:max-w-xs">
                     {currentUser.email}
                   </strong>
                   <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-sky-100 text-sky-800 border border-sky-200 shadow-2xs shrink-0">
@@ -302,7 +302,7 @@ export default function App() {
                 </div>
 
                 <div
-                  className="hidden md:inline-flex items-center space-x-1.5 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm shadow-2xs"
+                  className="hidden md:inline-flex items-center space-x-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 text-xs sm:text-sm shadow-2xs"
                   title="Session will expire after 10 minutes"
                 >
                   <Clock className="w-4 h-4 text-amber-500 shrink-0" />
@@ -314,11 +314,11 @@ export default function App() {
 
                 <button
                   onClick={handleSignOut}
-                  className="inline-flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 shadow-2xs transition cursor-pointer"
+                  className="inline-flex items-center space-x-1.5 sm:space-x-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 shadow-2xs transition cursor-pointer shrink-0"
                   title="Sign out of current terminal"
                 >
-                  <LogOut className="w-4 h-4 shrink-0" />
-                  <span>Sign Out</span>
+                  <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                  <span className="whitespace-nowrap">Sign Out</span>
                 </button>
               </div>
             </div>
