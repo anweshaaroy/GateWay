@@ -26,6 +26,7 @@ import {
   ChevronRight,
   PieChart as PieChartIcon,
   Calendar,
+  Loader2,
 } from "lucide-react";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000/api";
@@ -55,6 +56,7 @@ export default function AdminDesk({
   const [rejectModalPass, setRejectModalPass] = useState(null);
   const [selectedRejectReason, setSelectedRejectReason] = useState(REJECTION_REASONS[0]);
   const [isRejecting, setIsRejecting] = useState(false);
+  const [approvingId, setApprovingId] = useState(null);
   const [analyticsTimeframe, setAnalyticsTimeframe] = useState("ALL");
   const [drawerCategory, setDrawerCategory] = useState(null);
   const [drawerSearch, setDrawerSearch] = useState("");
@@ -106,6 +108,8 @@ export default function AdminDesk({
 
   // Synchronize visitor approval with backend
   const handleApprovePass = async (id) => {
+    if (approvingId) return; // Prevent duplicate clicks
+    setApprovingId(id);
     const token = getAuthToken();
     try {
       const res = await fetch(`${BACKEND_URL}/admin/approve/${id}`, {
@@ -117,16 +121,25 @@ export default function AdminDesk({
       const data = await res.json();
       if (data.success) {
         if (onApprove) onApprove(id);
-        fetchPasses();
+        await fetchPasses();
         if (data.email && data.email.status === "failed") {
           alert(`Pass Approved! ⚠️ Email notice: ${data.email.message || data.message}`);
         }
       } else {
-        alert("Approval failed: " + data.message);
+        if (data.message?.includes("Only pending requests can be approved")) {
+          await fetchPasses();
+          alert("Notice: This pass has already been approved.");
+        } else if (data.message?.includes("You do not have permission")) {
+          alert("Permission Denied: Your currently logged-in account does not have Admin privileges.\n\nPlease Sign Out and Sign In selecting 'Security Admin Desk' with an authorized admin account (e.g. 2026csm1042@iitrpr.ac.in).");
+        } else {
+          alert("Approval failed: " + (data.message || "Unknown error"));
+        }
       }
     } catch (err) {
       console.error("Approve API Error:", err);
       if (onApprove) onApprove(id);
+    } finally {
+      setApprovingId(null);
     }
   };
 
@@ -177,7 +190,11 @@ export default function AdminDesk({
         if (onToggleBlacklist) onToggleBlacklist(id);
         fetchPasses();
       } else {
-        alert("Blacklist update failed: " + data.message);
+        if (data.message?.includes("You do not have permission")) {
+          alert("Permission Denied: Your currently logged-in account does not have Admin privileges.\n\nPlease Sign Out and Sign In selecting 'Security Admin Desk' with an authorized admin account (e.g. 2026csm1042@iitrpr.ac.in).");
+        } else {
+          alert("Blacklist update failed: " + (data.message || "Unknown error"));
+        }
       }
     } catch (err) {
       console.error("Blacklist API Error:", err);
@@ -796,10 +813,20 @@ export default function AdminDesk({
                       <div className="inline-flex items-center space-x-1.5">
                         <button
                           onClick={() => handleApprovePass(vid)}
-                          className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition inline-flex items-center space-x-1 shadow-xs cursor-pointer"
+                          disabled={approvingId === vid}
+                          className="bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 disabled:cursor-not-allowed text-white font-bold text-xs px-3 py-1.5 rounded-lg transition inline-flex items-center space-x-1 shadow-xs cursor-pointer"
                         >
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Approve</span>
+                          {approvingId === vid ? (
+                            <>
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              <span>Approving...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Check className="w-3.5 h-3.5" />
+                              <span>Approve</span>
+                            </>
+                          )}
                         </button>
                         <button
                           onClick={() => {
