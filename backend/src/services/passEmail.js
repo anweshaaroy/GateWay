@@ -41,27 +41,61 @@ export async function sendApprovedPassEmail(req, visitor) {
   if (visitor.approvalStatus !== "Approved") {
     return { status: "not_sent", message: "The visitor request must be approved before sending a pass." };
   }
-  if (!visitor.email || !/^\S+@\S+\.\S+$/.test(visitor.email)) {
+
+  // Collect recipients: Both Visitor and Host Resident
+  const recipients = [];
+  const visitorEmail = (visitor.email || "").trim().toLowerCase();
+  const visitorName = (visitor.name || "Visitor").trim();
+  const hostEmail = (visitor.hostEmail || visitor.requester?.email || "").trim().toLowerCase();
+  const hostName = (visitor.hostName || visitor.requester?.name || "Campus Resident").trim();
+
+  const emailRegex = /^\S+@\S+\.\S+$/;
+
+  if (visitorEmail && emailRegex.test(visitorEmail)) {
+    recipients.push({ email: visitorEmail, name: visitorName, role: "Visitor" });
+  }
+
+  if (hostEmail && emailRegex.test(hostEmail) && hostEmail !== visitorEmail) {
+    recipients.push({ email: hostEmail, name: hostName, role: "Host" });
+  }
+
+  if (recipients.length === 0) {
     visitor.emailDeliveryStatus = "failed";
-    visitor.emailError = "Visitor email address is missing or invalid.";
+    visitor.emailError = "No valid email address found for visitor or host.";
     await visitor.save();
-    await writeEmailAuditSafely(req, { action: "VISITOR_PASS_EMAIL_FAILED", visitor, message: "Pass email could not be sent because visitor email is invalid." });
+    await writeEmailAuditSafely(req, {
+      action: "VISITOR_PASS_EMAIL_FAILED",
+      visitor,
+      message: "Pass email could not be sent because neither visitor nor host has a valid email address.",
+    });
     return { status: "failed", message: visitor.emailError };
   }
+
+  const recipientSummary = recipients.map((r) => `${r.role}: ${r.email}`).join(", ");
+  const recipientEmailList = recipients.map((r) => r.email).join(", ");
+
   if (!emailConfigured()) {
     if (process.env.NODE_ENV !== "production" || String(process.env.DEMO_MODE || "").toLowerCase() === "true") {
-      console.log(`[Dev/Demo Mode] Email not configured. Simulating pass email delivery to ${visitor.email}`);
+      console.log(`[Dev/Demo Mode] Email not configured. Simulating pass email delivery to ${recipientSummary}`);
       visitor.emailDeliveryStatus = "sent";
       visitor.emailSentAt = new Date();
       visitor.emailError = "";
       await visitor.save();
-      await writeEmailAuditSafely(req, { action: "VISITOR_PASS_EMAIL_SENT", visitor, message: `[Simulated] Approved QR visitor pass emailed to ${visitor.email}.` });
-      return { status: "sent", message: `e-Pass issued! (Simulated email to ${visitor.email})` };
+      await writeEmailAuditSafely(req, {
+        action: "VISITOR_PASS_EMAIL_SENT",
+        visitor,
+        message: `[Simulated] Approved QR visitor pass emailed to ${recipientSummary}.`,
+      });
+      return { status: "sent", message: `e-Pass issued! (Simulated email to ${recipientEmailList})` };
     }
     visitor.emailDeliveryStatus = "failed";
     visitor.emailError = "Email service is not configured. Add BREVO_API_KEY in Render Environment Variables.";
     await visitor.save();
-    await writeEmailAuditSafely(req, { action: "VISITOR_PASS_EMAIL_FAILED", visitor, message: "Pass email was not sent because email service is not configured." });
+    await writeEmailAuditSafely(req, {
+      action: "VISITOR_PASS_EMAIL_FAILED",
+      visitor,
+      message: "Pass email was not sent because email service is not configured.",
+    });
     return { status: "failed", message: visitor.emailError };
   }
 
@@ -83,25 +117,29 @@ export async function sendApprovedPassEmail(req, visitor) {
 
     const passName = escapeHtml(visitor.name);
     const passId = escapeHtml(visitor.id);
-    const hostName = escapeHtml(visitor.hostName);
+    const hostEscaped = escapeHtml(hostName);
+    const hostAddress = escapeHtml(visitor.hostAddress || "Campus Residential Area");
     const purpose = escapeHtml(visitor.purpose);
     const arrivalDate = escapeHtml(visitor.arrivalDate);
     const exitDate = escapeHtml(visitor.exitDate);
+    const passcode = escapeHtml(visitor.passcode || "");
     const totalCount = visitor.totalVisitors || (1 + (visitor.accompanyingCount || 0));
     const headcountText = totalCount > 1 ? `${totalCount} Persons (1 Lead + ${visitor.accompanyingCount || 0} Accompanying)` : "1 Person (Individual Pass)";
 
-    const emailSubject = `Approved Campus Visitor Pass — ${visitor.id}`;
-    const emailText = `Hello ${visitor.name},\n\nYour visitor pass has been approved.\nPass ID: ${visitor.id}\nHost: ${visitor.hostName}\nPurpose: ${visitor.purpose}\nVisit dates: ${visitor.arrivalDate} to ${visitor.exitDate}\nTotal Headcount: ${headcountText}\n\nPresent the attached QR code at the campus gate. Carry the original identity document and follow campus security instructions. This pass is valid only for the approved dates and may be refused if revoked or blacklisted.`;
+    const emailSubject = `Approved Campus Visitor Pass — ${visitor.id} (${passName})`;
+    const emailText = `Hello ${visitor.name} and ${hostName},\n\nThe campus visitor pass request has been APPROVED by Security Admin.\n\nPass ID: ${visitor.id}\nGate Passcode: ${visitor.passcode}\nVisitor Name: ${visitor.name}\nHost Resident: ${hostName} (${visitor.hostAddress || ""})\nPurpose: ${visitor.purpose}\nVisit Dates: ${visitor.arrivalDate} to ${visitor.exitDate}\nTotal Headcount: ${headcountText}\n\nPresent the attached QR code or 4-digit Passcode (${visitor.passcode}) at the campus gate. Carry the original identity document and follow campus security instructions. This pass is valid only for the approved dates.`;
     const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&amp;margin=3&amp;data=${encodeURIComponent(visitor.qrToken)}`;
-    const emailHtml = `<!doctype html><html><body style="font-family:Arial,sans-serif;color:#0f172a;line-height:1.55"><div style="max-width:620px;margin:auto;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden"><div style="background:#075985;color:#fff;padding:22px 26px"><h1 style="margin:0;font-size:22px">GateWay Campus Visitor Pass</h1><p style="margin:6px 0 0">Visitor pre-approval confirmation</p></div><div style="padding:24px 26px"><p>Hello ${passName},</p><p>Your campus visitor pass has been <strong style="color:#047857">approved</strong>.</p><table style="width:100%;border-collapse:collapse"><tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b">Pass ID</td><td style="padding:8px;border-bottom:1px solid #e2e8f0"><strong>${passId}</strong></td></tr><tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b">Host</td><td style="padding:8px;border-bottom:1px solid #e2e8f0">${hostName}</td></tr><tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b">Purpose</td><td style="padding:8px;border-bottom:1px solid #e2e8f0">${purpose}</td></tr><tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b">Visit dates</td><td style="padding:8px;border-bottom:1px solid #e2e8f0">${arrivalDate} to ${exitDate}</td></tr><tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b">Headcount</td><td style="padding:8px;border-bottom:1px solid #e2e8f0"><strong>${escapeHtml(headcountText)}</strong></td></tr></table><div style="text-align:center;margin:24px 0"><img src="${qrImageUrl}" alt="Visitor pass QR code" width="220" height="220" style="display:inline-block;border:2px solid #cbd5e1;border-radius:12px;padding:6px;background:#ffffff"/><p style="font-size:12px;color:#64748b;margin-top:8px">Present this QR code at the campus gate.</p></div><div style="background:#f8fafc;border-radius:10px;padding:14px;font-size:13px"><strong>Important instructions</strong><ul><li>Carry the original identity document submitted with your request.</li><li>Pass is valid only during the approved visit dates.</li><li>Gate entry is subject to final security verification.</li></ul></div><p style="font-size:12px;color:#64748b;margin-top:22px">This message was generated automatically by GateWay. Do not reply to this email.</p></div></div></body></html>`;
+    const emailHtml = `<!doctype html><html><body style="font-family:Arial,sans-serif;color:#0f172a;line-height:1.55"><div style="max-width:620px;margin:auto;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden"><div style="background:#075985;color:#fff;padding:22px 26px"><h1 style="margin:0;font-size:22px">GateWay Campus Visitor Pass</h1><p style="margin:6px 0 0">Visitor pre-approval confirmation</p></div><div style="padding:24px 26px"><p>Hello <strong>${passName}</strong> and <strong>${hostEscaped}</strong>,</p><p>The campus visitor pass request has been <strong style="color:#047857">approved</strong> by Campus Security.</p><table style="width:100%;border-collapse:collapse"><tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b">Pass ID</td><td style="padding:8px;border-bottom:1px solid #e2e8f0"><strong>${passId}</strong></td></tr><tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b">Gate Passcode</td><td style="padding:8px;border-bottom:1px solid #e2e8f0"><strong style="font-family:monospace;font-size:18px;color:#0284c7;letter-spacing:2px">${passcode}</strong></td></tr><tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b">Visitor Name</td><td style="padding:8px;border-bottom:1px solid #e2e8f0"><strong>${passName}</strong></td></tr><tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b">Host Resident</td><td style="padding:8px;border-bottom:1px solid #e2e8f0">${hostEscaped} (${hostAddress})</td></tr><tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b">Purpose</td><td style="padding:8px;border-bottom:1px solid #e2e8f0">${purpose}</td></tr><tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b">Visit dates</td><td style="padding:8px;border-bottom:1px solid #e2e8f0">${arrivalDate} to ${exitDate}</td></tr><tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b">Headcount</td><td style="padding:8px;border-bottom:1px solid #e2e8f0"><strong>${escapeHtml(headcountText)}</strong></td></tr></table><div style="text-align:center;margin:24px 0"><img src="${qrImageUrl}" alt="Visitor pass QR code" width="220" height="220" style="display:inline-block;border:2px solid #cbd5e1;border-radius:12px;padding:6px;background:#ffffff"/><p style="font-size:13px;color:#0369a1;margin-top:8px;font-weight:700">Present this QR code or 4-digit Passcode (${passcode}) at the campus gate.</p></div><div style="background:#f8fafc;border-radius:10px;padding:14px;font-size:13px"><strong>Important instructions</strong><ul><li>Carry the original identity document submitted with your request.</li><li>Pass is valid only during the approved visit dates.</li><li>Gate entry is subject to final security verification.</li></ul></div><p style="font-size:12px;color:#64748b;margin-top:22px">This message was generated automatically by GateWay. Do not reply to this email.</p></div></div></body></html>`;
 
     // 1. If Brevo API key is available, use HTTPS (Port 443) — bypasses Render SMTP port blocks
     if (process.env.BREVO_API_KEY && process.env.BREVO_API_KEY.trim()) {
       const brevoApiKey = process.env.BREVO_API_KEY.trim();
+      const toList = recipients.map((r) => ({ email: r.email, name: r.name }));
+
       const brevoPayload = {
         sender: { name: "GateWay Campus Visitor Portal", email: senderEmail },
         replyTo: { name: "IIT Ropar GateWay Portal", email: replyToEmail },
-        to: [{ email: visitor.email, name: visitor.name }],
+        to: toList,
         subject: emailSubject,
         htmlContent: emailHtml,
         textContent: emailText,
@@ -130,8 +168,12 @@ export async function sendApprovedPassEmail(req, visitor) {
       visitor.emailSentAt = new Date();
       visitor.emailError = "";
       await visitor.save();
-      await writeEmailAuditSafely(req, { action: "VISITOR_PASS_EMAIL_SENT", visitor, message: `Approved QR visitor pass emailed to ${visitor.email} via Brevo HTTPS.` });
-      return { status: "sent", message: `Pass email sent to ${visitor.email}.` };
+      await writeEmailAuditSafely(req, {
+        action: "VISITOR_PASS_EMAIL_SENT",
+        visitor,
+        message: `Approved QR visitor pass emailed to ${recipientSummary} via Brevo HTTPS.`,
+      });
+      return { status: "sent", message: `Pass email sent to ${recipientEmailList}.` };
     }
 
     // 2. Fallback to direct Nodemailer SMTP (works on localhost)
@@ -139,7 +181,7 @@ export async function sendApprovedPassEmail(req, visitor) {
 
     await transporter.sendMail({
       from,
-      to: visitor.email,
+      to: recipientEmailList,
       subject: emailSubject,
       text: emailText,
       html: emailHtml,
@@ -151,8 +193,12 @@ export async function sendApprovedPassEmail(req, visitor) {
     visitor.emailError = "";
     await visitor.save();
     // Audit persistence must not incorrectly mark a delivered email as failed.
-    await writeEmailAuditSafely(req, { action: "VISITOR_PASS_EMAIL_SENT", visitor, message: `Approved QR visitor pass emailed to ${visitor.email}.` });
-    return { status: "sent", message: `Pass email sent to ${visitor.email}.` };
+    await writeEmailAuditSafely(req, {
+      action: "VISITOR_PASS_EMAIL_SENT",
+      visitor,
+      message: `Approved QR visitor pass emailed to ${recipientSummary}.`,
+    });
+    return { status: "sent", message: `Pass email sent to ${recipientEmailList}.` };
   } catch (error) {
     console.error("GateWay pass email delivery failed:", error.code || "EMAIL_ERROR", error.message);
     visitor.emailDeliveryStatus = "failed";
