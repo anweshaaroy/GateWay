@@ -11,6 +11,7 @@ import {
   AlertCircle,
   Download,
   Smartphone,
+  Check,
   X 
 } from "lucide-react";
 import { usePwaInstall } from "./InstallPrompt";
@@ -24,7 +25,7 @@ export default function LoginModal({ isOpen, onLogin, onClose }) {
   const [entryNumber, setEntryNumber] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [loading, setLoading] = useState(false);
-  const { isInstallable, directInstall, tipMessage } = usePwaInstall();
+  const { isInstallable, directInstall, downloadSuccess } = usePwaInstall();
 
   // Return early if the modal is hidden
   if (!isOpen) return null;
@@ -255,19 +256,26 @@ export default function LoginModal({ isOpen, onLogin, onClose }) {
                   <button
                     type="button"
                     onClick={directInstall}
-                    className="ml-2 px-3 sm:px-3.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer shrink-0 inline-flex items-center space-x-1"
-                    title="Install GateWay as a Progressive Web App"
+                    className={`ml-2 px-3 sm:px-3.5 py-1.5 text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer shrink-0 inline-flex items-center space-x-1.5 ${
+                      downloadSuccess
+                        ? "bg-emerald-600 hover:bg-emerald-700"
+                        : "bg-sky-600 hover:bg-sky-700"
+                    }`}
+                    title="1-Click Download GateWay App"
                   >
-                    <Download className="w-3 h-3" />
-                    <span>Download App</span>
+                    {downloadSuccess ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Downloaded!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Download className="w-3 h-3" />
+                        <span>Download App</span>
+                      </>
+                    )}
                   </button>
                 </div>
-
-                {tipMessage && (
-                  <div className="mt-2 px-3 py-2 bg-sky-50 text-sky-800 text-[11px] font-medium rounded-xl border border-sky-200/90 leading-tight">
-                    {tipMessage}
-                  </div>
-                )}
               </div>
             )}
           </div>

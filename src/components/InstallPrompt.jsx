@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Download, X } from "lucide-react";
+import { Download, X, Check } from "lucide-react";
 
 // Global cache for prompt so it survives re-renders & early events
 let deferredPromptGlobal = typeof window !== "undefined" ? (window.deferredPwaPrompt || null) : null;
@@ -37,7 +37,7 @@ if (typeof window !== "undefined") {
 
 export function usePwaInstall() {
   const [, setTick] = useState(0);
-  const [tipMessage, setTipMessage] = useState("");
+  const [downloadSuccess, setDownloadSuccess] = useState(false);
 
   useEffect(() => {
     const onChange = () => setTick((t) => t + 1);
@@ -53,8 +53,12 @@ export function usePwaInstall() {
   const isInstallable = !isStandalone;
 
   const directInstall = async () => {
+    setDownloadSuccess(true);
+    setTimeout(() => setDownloadSuccess(false), 3500);
+
     const promptEvent = deferredPromptGlobal || (typeof window !== "undefined" ? window.deferredPwaPrompt : null);
 
+    // 1. If native PWA install prompt is supported and ready, trigger it
     if (promptEvent) {
       try {
         promptEvent.prompt();
@@ -63,14 +67,28 @@ export function usePwaInstall() {
           deferredPromptGlobal = null;
           if (typeof window !== "undefined") window.deferredPwaPrompt = null;
           notifyListeners();
+          return;
         }
       } catch (err) {
-        console.error("Direct install error:", err);
+        console.warn("Native PWA prompt error, falling back to direct shortcut download:", err);
       }
-    } else {
-      // Non-blocking inline micro-tip
-      setTipMessage("To install: Click the (⊕) install icon in your browser address bar or Menu (⋮) → 'Install GateWay'");
-      setTimeout(() => setTipMessage(""), 7000);
+    }
+
+    // 2. Direct 1-Click File Download: GateWay App desktop shortcut
+    try {
+      const currentOrigin = typeof window !== "undefined" ? window.location.origin : "https://gateway.iitrpr-portal.workers.dev";
+      const shortcutContent = `[InternetShortcut]\r\nURL=${currentOrigin}/\r\nIconIndex=0\r\nIconFile=${currentOrigin}/favicon.svg\r\n`;
+      const blob = new Blob([shortcutContent], { type: "application/internet-shortcut;charset=utf-8" });
+      const downloadUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = downloadUrl;
+      a.download = "GateWay-Campus-App.url";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(downloadUrl);
+    } catch (err) {
+      console.error("1-Click download error:", err);
     }
   };
 
@@ -79,7 +97,7 @@ export function usePwaInstall() {
     isInstalled: isStandalone,
     hasNativePrompt: Boolean(deferredPromptGlobal || (typeof window !== "undefined" && window.deferredPwaPrompt)),
     directInstall,
-    tipMessage,
+    downloadSuccess,
   };
 }
 
