@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Download, X } from "lucide-react";
 
-// Global cache for prompt so it survives re-renders
-let deferredPromptGlobal = null;
+// Global cache for prompt so it survives re-renders & early events
+let deferredPromptGlobal = typeof window !== "undefined" ? (window.deferredPwaPrompt || null) : null;
 const listeners = new Set();
 
 function notifyListeners() {
@@ -10,20 +10,34 @@ function notifyListeners() {
 }
 
 if (typeof window !== "undefined") {
+  if (window.deferredPwaPrompt) {
+    deferredPromptGlobal = window.deferredPwaPrompt;
+  }
+
+  window.addEventListener("pwa-prompt-ready", () => {
+    if (window.deferredPwaPrompt) {
+      deferredPromptGlobal = window.deferredPwaPrompt;
+      notifyListeners();
+    }
+  });
+
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPromptGlobal = e;
+    window.deferredPwaPrompt = e;
     notifyListeners();
   });
 
   window.addEventListener("appinstalled", () => {
     deferredPromptGlobal = null;
+    if (window.deferredPwaPrompt) window.deferredPwaPrompt = null;
     notifyListeners();
   });
 }
 
 export function usePwaInstall() {
   const [, setTick] = useState(0);
+  const [tipMessage, setTipMessage] = useState("");
 
   useEffect(() => {
     const onChange = () => setTick((t) => t + 1);
@@ -39,32 +53,33 @@ export function usePwaInstall() {
   const isInstallable = !isStandalone;
 
   const directInstall = async () => {
-    if (deferredPromptGlobal) {
+    const promptEvent = deferredPromptGlobal || (typeof window !== "undefined" ? window.deferredPwaPrompt : null);
+
+    if (promptEvent) {
       try {
-        deferredPromptGlobal.prompt();
-        const choice = await deferredPromptGlobal.userChoice;
-        if (choice.outcome === "accepted") {
+        promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === "accepted") {
           deferredPromptGlobal = null;
+          if (typeof window !== "undefined") window.deferredPwaPrompt = null;
           notifyListeners();
         }
       } catch (err) {
         console.error("Direct install error:", err);
       }
     } else {
-      alert(
-        "To install GateWay as an App:\n\n" +
-        "• On PC (Chrome/Edge): Click the Install icon (⊕ or computer icon) in your browser address bar, or click Menu (⋮) → 'Install GateWay'.\n" +
-        "• On Android: Tap Chrome Menu (⋮) → 'Install App' or 'Add to Home screen'.\n" +
-        "• On iPhone/iPad: Tap the Share button (⎋) → 'Add to Home Screen'."
-      );
+      // Non-blocking inline micro-tip
+      setTipMessage("To install: Click the (⊕) install icon in your browser address bar or Menu (⋮) → 'Install GateWay'");
+      setTimeout(() => setTipMessage(""), 7000);
     }
   };
 
   return {
     isInstallable,
     isInstalled: isStandalone,
-    hasNativePrompt: Boolean(deferredPromptGlobal),
+    hasNativePrompt: Boolean(deferredPromptGlobal || (typeof window !== "undefined" && window.deferredPwaPrompt)),
     directInstall,
+    tipMessage,
   };
 }
 

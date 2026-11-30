@@ -24,7 +24,7 @@ export default function LoginModal({ isOpen, onLogin, onClose }) {
   const [entryNumber, setEntryNumber] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [loading, setLoading] = useState(false);
-  const { isInstallable, directInstall } = usePwaInstall();
+  const { isInstallable, directInstall, tipMessage } = usePwaInstall();
 
   // Return early if the modal is hidden
   if (!isOpen) return null;
@@ -262,6 +262,12 @@ export default function LoginModal({ isOpen, onLogin, onClose }) {
                     <span>Download App</span>
                   </button>
                 </div>
+
+                {tipMessage && (
+                  <div className="mt-2 px-3 py-2 bg-sky-50 text-sky-800 text-[11px] font-medium rounded-xl border border-sky-200/90 leading-tight">
+                    {tipMessage}
+                  </div>
+                )}
               </div>
             )}
           </div>
