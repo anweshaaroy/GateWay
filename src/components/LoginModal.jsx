@@ -9,8 +9,11 @@ import {
   Building2, 
   Lock, 
   AlertCircle,
+  Download,
+  Smartphone,
   X 
 } from "lucide-react";
+import { usePwaInstall } from "./InstallPrompt";
 
 // Backend API root URL configuration
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000/api";
@@ -21,6 +24,7 @@ export default function LoginModal({ isOpen, onLogin, onClose }) {
   const [entryNumber, setEntryNumber] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [loading, setLoading] = useState(false);
+  const { isInstallable, directInstall } = usePwaInstall();
 
   // Return early if the modal is hidden
   if (!isOpen) return null;
@@ -234,6 +238,32 @@ export default function LoginModal({ isOpen, onLogin, onClose }) {
                 Requires active <strong className="text-slate-700 font-semibold">@iitrpr.ac.in</strong> account
               </span>
             </div>
+
+            {/* 1-Click PWA App Download & Installation Section */}
+            {isInstallable && (
+              <div className="w-full mt-4 pt-3.5 border-t border-slate-100">
+                <div className="flex items-center justify-between bg-sky-50/70 hover:bg-sky-50/90 border border-sky-100 rounded-2xl p-2.5 sm:p-3 transition">
+                  <div className="flex items-center space-x-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-500 to-sky-700 text-white flex items-center justify-center shrink-0 shadow-xs">
+                      <Download className="w-4 h-4" />
+                    </div>
+                    <div className="text-left min-w-0">
+                      <div className="text-xs font-bold text-slate-800 leading-tight truncate">Install GateWay App</div>
+                      <div className="text-[11px] text-slate-500 truncate">1-Click PWA for Mobile &amp; PC</div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={directInstall}
+                    className="ml-2 px-3 sm:px-3.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer shrink-0 inline-flex items-center space-x-1"
+                    title="Install GateWay as a Progressive Web App"
+                  >
+                    <Download className="w-3 h-3" />
+                    <span>Download App</span>
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

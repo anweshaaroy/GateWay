@@ -50,6 +50,13 @@ export function usePwaInstall() {
       } catch (err) {
         console.error("Direct install error:", err);
       }
+    } else {
+      alert(
+        "To install GateWay as an App:\n\n" +
+        "• On PC (Chrome/Edge): Click the Install icon (⊕ or computer icon) in your browser address bar, or click Menu (⋮) → 'Install GateWay'.\n" +
+        "• On Android: Tap Chrome Menu (⋮) → 'Install App' or 'Add to Home screen'.\n" +
+        "• On iPhone/iPad: Tap the Share button (⎋) → 'Add to Home Screen'."
+      );
     }
   };
 
@@ -70,7 +77,7 @@ export default function InstallPrompt() {
   return (
     <aside
       aria-label="App installation notification"
-      className="fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-6 sm:right-6 sm:w-96 bg-white border border-sky-100 rounded-2xl shadow-2xl p-3 sm:p-4 z-40 flex items-center justify-between space-x-3 transition-all"
+      className="fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-6 sm:right-6 sm:w-96 bg-white border border-sky-200 rounded-2xl shadow-2xl p-3 sm:p-4 z-[60] flex items-center justify-between space-x-3 transition-all"
     >
       <div className="flex items-center space-x-2.5 sm:space-x-3">
         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md">

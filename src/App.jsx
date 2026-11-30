@@ -4,8 +4,8 @@ import ResidentPortal from "./components/ResidentPortal";
 import AdminDesk from "./components/AdminDesk";
 import GuardTerminal from "./components/GuardTerminal";
 import { LargeDocModal, QrGeneratedModal } from "./components/Modals";
-import InstallPrompt from "./components/InstallPrompt";
-import { ShieldCheck, LogOut, Clock } from "lucide-react";
+import { usePwaInstall } from "./components/InstallPrompt";
+import { ShieldCheck, LogOut, Clock, Download } from "lucide-react";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000/api";
 const SESSION_DURATION_MS = 10 * 60 * 1000; // 10 minutes session limit
@@ -20,6 +20,7 @@ export default function App() {
 
   const [inspectDoc, setInspectDoc] = useState(null);
   const [approvedQrPass, setApprovedQrPass] = useState(null);
+  const { isInstallable, directInstall } = usePwaInstall();
 
   // Helper method to resolve available authentication token
   const getAuthToken = () => {
@@ -312,6 +313,17 @@ export default function App() {
                   </strong>
                 </div>
 
+                {isInstallable && (
+                  <button
+                    onClick={directInstall}
+                    className="hidden sm:inline-flex items-center space-x-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold shadow-2xs transition cursor-pointer shrink-0"
+                    title="Install GateWay as a Progressive Web App"
+                  >
+                    <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                    <span>Install App</span>
+                  </button>
+                )}
+
                 <button
                   onClick={handleSignOut}
                   className="inline-flex items-center space-x-1.5 sm:space-x-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 shadow-2xs transition cursor-pointer shrink-0"
@@ -376,6 +388,19 @@ export default function App() {
                   Main Gate: <strong className="text-slate-800 font-mono font-bold">+911881242112</strong>
                 </span>
                 <span className="text-slate-300">•</span>
+                {isInstallable && (
+                  <>
+                    <button
+                      onClick={directInstall}
+                      className="inline-flex items-center space-x-1 font-bold text-sky-600 hover:text-sky-800 transition cursor-pointer"
+                      title="Install GateWay as a Progressive Web App"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Install App (PWA)</span>
+                    </button>
+                    <span className="text-slate-300">•</span>
+                  </>
+                )}
                 <span className="inline-flex items-center space-x-1.5 font-semibold text-emerald-700">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                   <span>SSL Encrypted</span>
@@ -398,9 +423,6 @@ export default function App() {
         onClose={() => setApprovedQrPass(null)}
         passData={approvedQrPass}
       />
-
-      {/* Cross-device PWA Install Banner — ONLY shown on Login Portal */}
-      {!currentUser && <InstallPrompt />}
     </div>
   );
 }

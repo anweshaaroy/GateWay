@@ -126,10 +126,160 @@ export async function sendApprovedPassEmail(req, visitor) {
     const totalCount = visitor.totalVisitors || (1 + (visitor.accompanyingCount || 0));
     const headcountText = totalCount > 1 ? `${totalCount} Persons (1 Lead + ${visitor.accompanyingCount || 0} Accompanying)` : "1 Person (Individual Pass)";
 
-    const emailSubject = `Approved Campus Visitor Pass — ${visitor.id} (${passName})`;
-    const emailText = `Hello ${visitor.name} and ${hostName},\n\nThe campus visitor pass request has been APPROVED by Security Admin.\n\nPass ID: ${visitor.id}\nGate Passcode: ${visitor.passcode}\nVisitor Name: ${visitor.name}\nHost Resident: ${hostName} (${visitor.hostAddress || ""})\nPurpose: ${visitor.purpose}\nVisit Dates: ${visitor.arrivalDate} to ${visitor.exitDate}\nTotal Headcount: ${headcountText}\n\nPresent the attached QR code or 4-digit Passcode (${visitor.passcode}) at the campus gate. Carry the original identity document and follow campus security instructions. This pass is valid only for the approved dates.`;
-    const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&amp;margin=3&amp;data=${encodeURIComponent(visitor.qrToken)}`;
-    const emailHtml = `<!doctype html><html><body style="font-family:Arial,sans-serif;color:#0f172a;line-height:1.55"><div style="max-width:620px;margin:auto;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden"><div style="background:#075985;color:#fff;padding:22px 26px"><h1 style="margin:0;font-size:22px">GateWay Campus Visitor Pass</h1><p style="margin:6px 0 0">Visitor pre-approval confirmation</p></div><div style="padding:24px 26px"><p>Hello <strong>${passName}</strong> and <strong>${hostEscaped}</strong>,</p><p>The campus visitor pass request has been <strong style="color:#047857">approved</strong> by Campus Security.</p><table style="width:100%;border-collapse:collapse"><tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b">Pass ID</td><td style="padding:8px;border-bottom:1px solid #e2e8f0"><strong>${passId}</strong></td></tr><tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b">Gate Passcode</td><td style="padding:8px;border-bottom:1px solid #e2e8f0"><strong style="font-family:monospace;font-size:18px;color:#0284c7;letter-spacing:2px">${passcode}</strong></td></tr><tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b">Visitor Name</td><td style="padding:8px;border-bottom:1px solid #e2e8f0"><strong>${passName}</strong></td></tr><tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b">Host Resident</td><td style="padding:8px;border-bottom:1px solid #e2e8f0">${hostEscaped} (${hostAddress})</td></tr><tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b">Purpose</td><td style="padding:8px;border-bottom:1px solid #e2e8f0">${purpose}</td></tr><tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b">Visit dates</td><td style="padding:8px;border-bottom:1px solid #e2e8f0">${arrivalDate} to ${exitDate}</td></tr><tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b">Headcount</td><td style="padding:8px;border-bottom:1px solid #e2e8f0"><strong>${escapeHtml(headcountText)}</strong></td></tr></table><div style="text-align:center;margin:24px 0"><img src="${qrImageUrl}" alt="Visitor pass QR code" width="220" height="220" style="display:inline-block;border:2px solid #cbd5e1;border-radius:12px;padding:6px;background:#ffffff"/><p style="font-size:13px;color:#0369a1;margin-top:8px;font-weight:700">Present this QR code or 4-digit Passcode (${passcode}) at the campus gate.</p></div><div style="background:#f8fafc;border-radius:10px;padding:14px;font-size:13px"><strong>Important instructions</strong><ul><li>Carry the original identity document submitted with your request.</li><li>Pass is valid only during the approved visit dates.</li><li>Gate entry is subject to final security verification.</li></ul></div><p style="font-size:12px;color:#64748b;margin-top:22px">This message was generated automatically by GateWay. Do not reply to this email.</p></div></div></body></html>`;
+    const emailSubject = `Approved Campus Pass [Code: ${visitor.passcode}] — ${visitor.id} (${passName})`;
+    const emailText = `IIT ROPAR — GATEWAY CAMPUS DIGITAL PASS [APPROVED]\n\nPass ID: ${visitor.id}\nGate Passcode: ${visitor.passcode}\nVisitor: ${visitor.name}\nHeadcount: ${headcountText}\nHost: ${hostName} (${visitor.hostAddress || "Campus Residential Area"})\nPurpose: ${visitor.purpose}\nValidity Period: ${visitor.arrivalDate} to ${visitor.exitDate}\n\nPresent the attached QR code or 4-digit Passcode (${visitor.passcode}) at the campus gate.\nPlease carry a valid government-issued photo ID. Entry is subject to final security clearance.`;
+    const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&amp;margin=2&amp;data=${encodeURIComponent(visitor.qrToken)}`;
+    const emailHtml = `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin:0;padding:12px;background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0f172a;-webkit-text-size-adjust:100%;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f1f5f9;padding:6px 0;">
+    <tr>
+      <td align="center">
+        <!-- Main E-Ticket Card -->
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="max-width:580px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #cbd5e1;box-shadow:0 4px 12px rgba(15,23,42,0.08);">
+          
+          <!-- Top Header: Institutional & Modern Navy -->
+          <tr>
+            <td style="background:linear-gradient(135deg,#034263 0%,#0284c7 100%);background-color:#034263;padding:14px 20px;color:#ffffff;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td>
+                    <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#bae6fd;">INDIAN INSTITUTE OF TECHNOLOGY ROPAR</div>
+                    <div style="font-size:18px;font-weight:800;color:#ffffff;margin-top:2px;letter-spacing:-0.3px;">GateWay Campus Digital Pass</div>
+                  </td>
+                  <td align="right" valign="middle">
+                    <span style="display:inline-block;padding:5px 12px;background:#ecfdf5;color:#065f46;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;border:1px solid #a7f3d0;">
+                      &#10003; APPROVED
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- High-Contrast Passcode & Pass ID Highlight Strip -->
+          <tr>
+            <td style="background:#f8fafc;padding:10px 20px;border-bottom:1px dashed #cbd5e1;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td valign="middle">
+                    <span style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;">Pass ID:</span>
+                    <span style="font-size:13px;font-weight:800;font-family:monospace;color:#0f172a;margin-left:4px;">${passId}</span>
+                  </td>
+                  <td align="right" valign="middle">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="display:inline-table;">
+                      <tr>
+                        <td style="font-size:11px;font-weight:700;color:#0369a1;text-transform:uppercase;letter-spacing:0.5px;padding-right:8px;">Gate Passcode:</td>
+                        <td style="background:#0284c7;color:#ffffff;font-size:17px;font-weight:900;font-family:monospace;letter-spacing:3px;padding:3px 10px;border-radius:6px;box-shadow:0 1px 3px rgba(2,132,199,0.3);">
+                          ${passcode}
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Pass Details & QR Side-by-Side (2 Columns) -->
+          <tr>
+            <td style="padding:16px 20px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <!-- Left Column: Key Info (~62% width) -->
+                  <td width="62%" valign="top" style="padding-right:14px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      
+                      <!-- Visitor -->
+                      <tr>
+                        <td style="padding-bottom:10px;">
+                          <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;">Visitor (Lead)</div>
+                          <div style="font-size:15px;font-weight:800;color:#0f172a;margin-top:1px;">${passName}</div>
+                          <div style="font-size:11px;color:#0284c7;font-weight:600;margin-top:1px;">${escapeHtml(headcountText)}</div>
+                        </td>
+                      </tr>
+
+                      <!-- Host Resident -->
+                      <tr>
+                        <td style="padding-bottom:10px;">
+                          <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;">Host Resident</div>
+                          <div style="font-size:13px;font-weight:700;color:#1e293b;margin-top:1px;">${hostEscaped}</div>
+                          <div style="font-size:11px;color:#64748b;margin-top:1px;">${hostAddress}</div>
+                        </td>
+                      </tr>
+
+                      <!-- Purpose & Valid Dates in 2 Mini Columns -->
+                      <tr>
+                        <td>
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                              <td width="48%" valign="top" style="padding-bottom:4px;">
+                                <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;">Purpose</div>
+                                <div style="font-size:12px;font-weight:600;color:#334155;margin-top:1px;">${purpose}</div>
+                              </td>
+                              <td width="52%" valign="top" style="padding-bottom:4px;">
+                                <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;">Validity Period</div>
+                                <div style="font-size:12px;font-weight:700;color:#047857;margin-top:1px;">${arrivalDate} &rarr; ${exitDate}</div>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+
+                    </table>
+                  </td>
+
+                  <!-- Right Column: Crisp QR Code (~38% width) -->
+                  <td width="38%" valign="middle" align="center" style="border-left:1px dashed #cbd5e1;padding-left:14px;">
+                    <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:6px;display:inline-block;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+                      <img src="${qrImageUrl}" alt="Scan QR at Gate" width="132" height="132" style="display:block;border-radius:6px;margin:0 auto;" />
+                    </div>
+                    <div style="font-size:10px;font-weight:800;color:#0369a1;text-transform:uppercase;letter-spacing:0.8px;margin-top:6px;">
+                      Scan at Gate
+                    </div>
+                    <div style="font-size:10px;color:#64748b;margin-top:1px;">
+                      or share code <strong style="color:#0f172a;font-family:monospace;">${passcode}</strong>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Compact Instructions / Security Footnote -->
+          <tr>
+            <td style="background:#f8fafc;padding:10px 16px;border-top:1px solid #e2e8f0;font-size:11px;color:#475569;line-height:1.4;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td>
+                    <span style="font-weight:700;color:#0f172a;">&#9432; Security Notice:</span>
+                    Please carry government-issued photo ID. Pass is valid strictly for scheduled dates and registered headcount.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+        </table>
+
+        <!-- Micro Footer -->
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="max-width:580px;width:100%;margin-top:8px;">
+          <tr>
+            <td align="center" style="font-size:10px;color:#94a3b8;">
+              IIT Ropar Campus Security &bull; GateWay Automated Clearance System &bull; Do not reply
+            </td>
+          </tr>
+        </table>
+
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
 
     // 1. If Brevo API key is available, use HTTPS (Port 443) — bypasses Render SMTP port blocks
     if (process.env.BREVO_API_KEY && process.env.BREVO_API_KEY.trim()) {
