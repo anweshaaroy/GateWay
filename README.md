@@ -1,232 +1,174 @@
-# GateWay
+# GateWay — Smart Campus Access & Visitor Pre-Approval System
 
-> **Smart Campus Access & Visitor Pre-Approval System (IIT Ropar)**  
-> An enterprise-grade, role-based digital verification and access management platform engineered to automate visitor sponsorships, enforce institutional identity policies, deliver compact digital boarding-pass e-tickets, and provide real-time optical QR authentication at physical campus checkpoints.
+[![React](https://img.shields.io/badge/React-19.x-61DAFB?logo=react&logoColor=white)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8.x_PWA-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
+[![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A520.0-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-4.x-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_8-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+
+> **Role-based digital visitor clearance, automated boarding-pass e-ticketing, and real-time optical QR checkpoint verification platform** — built as an installable Progressive Web App (PWA) for residential university campuses.
 >
-> **Live Portal:** [`https://gateway.iitrpr-portal.workers.dev`](https://gateway.iitrpr-portal.workers.dev)  
-> **Live API:** [`https://gateway-eyqt.onrender.com/api`](https://gateway-eyqt.onrender.com/api)  
-> **Installable PWA:** 1-Click App Download & Installation across Windows/macOS, Android, and iOS.
+> - **Live Web App:** [`https://gateway.iitrpr-portal.workers.dev`](https://gateway.iitrpr-portal.workers.dev)
+> - **Live Backend API:** [`https://gateway-eyqt.onrender.com/api`](https://gateway-eyqt.onrender.com/api)
 
 ---
 
-## 🏛 Executive Overview
+## Executive Overview
 
-Manual gate registers in large university campuses and residential institutions frequently lead to security vulnerabilities, manual record tampering, long perimeter queues, and an absence of host accountability.
+Manual paper registers at university gates suffer from unverified guest entries, tampered logs, slow queue clearance, and zero host accountability. **GateWay** digitizes the entire visitor lifecycle across three tightly coupled portals:
 
-**GateWay** establishes an end-to-end cryptographic and optical verification workflow connecting three operational stakeholders:
-
-1. **Campus Residents (Host Sponsors):** Students, faculty, and staff who initiate pre-approved visitor clearance accompanied by digital identity proofs and family/group headcount.
-2. **Security Desk Officers (Admins):** Administrative supervisors who inspect KYC documents, approve or reject visitor clearance (triggering automated e-Pass or rejection emails), and enforce perimeter blacklist policies.
-3. **Gate Terminal Guards:** Checkpoint personnel armed with optical QR scanning and 4-digit passcode verification to execute instant check-in, check-out, spot walk-in passes, and group headcount validation.
-
----
-
-## ⚡ Key Highlights & Capabilities
-
-- **Zero-Trust Institutional Google SSO:** Strict domain whitelisting (`@iitrpr.ac.in`) via Google Identity Services + server-verified JWT authentication, paired with a 10-minute active session timer.
-- **Role-Based Access Control (RBAC):** Dedicated workflows and backend route guards for **Residents** (`student`, `faculty`, `official`), **Security Admins** (`admin`), and **Gate Guards** (`guard`).
-- **Dual-Party KYC Verification & Secure Document Vault:** Validates 12-digit Aadhaar / alphanumeric Passport numbers with `.jpg`, `.jpeg`, and `.pdf` uploads served exclusively through authenticated `/api/documents/:filename` endpoints (never exposed statically).
-- **Compact Boarding-Pass Email Automation:** Upon approval, both the visitor and host receive a compact, single-screen **Digital Boarding Pass (e-Ticket)** email containing the 4-digit Gate Passcode, QR code, and visit details via Brevo HTTPS API (with Nodemailer SMTP fallback). Rejection notifications include the admin's reason.
-- **Family & Group Headcount Management:** Supports single-lead pre-registration for visiting families and groups (up to 30 members) without filling repetitive individual forms.
-- **Official IIT Ropar Hostels Integration:** Structured selector covering *Satluj, Beas, Chenab, Raavi, Brahmaputra South, Brahmaputra North, T6, Chintpurni, Faculty Enclave,* and *Guest House* with room number binding.
-- **Live Hardware Optical Scanning 2.0:** Multi-camera auto-detection (`Html5Qrcode.getCameras()`), rear-camera priority on mobile, dynamic bounding boxes, and an **"Upload QR Image"** fallback option.
-- **Widescreen Guard Terminal & Overstay Sentinel:** Full-width 9-column checkpoint table displaying all pass details without horizontal scrolling, real-time overstay detection, spot walk-in pass issuance, and RFC-compliant CSV audit export.
-- **Interactive KYC Document Console:** Built-in viewer with zoom in/out, canvas reset, and continuous $90^\circ$ image rotation.
-- **1-Click Progressive Web App (PWA):** Instant `Download App` button inside the login portal, header, and footer—triggering native browser installation where supported or 1-click desktop app shortcut download.
+| Role | Portal | Core Responsibilities |
+| :--- | :--- | :--- |
+| **Campus Resident** (`Student`, `Faculty`, `Staff`) | `ResidentPortal` | Pre-register visitors, attach government ID proof, specify group headcount (up to 30), bind hostel/room details, and track live pass status. |
+| **Security Desk Officer** (`Admin`) | `AdminDesk` | Inspect KYC documents in high resolution, approve/reject requests (auto-dispatching e-Ticket or rejection emails), and manage perimeter blacklists. |
+| **Gate Terminal Guard** (`Guard`) | `GuardTerminal` | Scan QR passes via camera or image upload, verify 4-digit gate passcodes, log Check-In / Check-Out, issue walk-in spot passes, monitor overstays, and export CSV audit logs. |
 
 ---
 
-## 🔄 System Architecture & Event Pipeline
+## Key Capabilities & Engineering Highlights
+
+### 1. Institutional Zero-Trust Authentication & Session Security
+- **Google Identity Services SSO:** Restricted strictly to verified institutional Google Workspace accounts (`@iitrpr.ac.in`), with server-side token verification (`google-auth-library`) and role-based JWT issuance.
+- **Role-Specific Onboarding:** Residents select `Student`, `Faculty`, or `Staff`, with dynamic Student Roll / Entry Number validation.
+- **Auto-Expiring Session Guard:** Built-in 10-minute frontend session countdown timer with automatic token cleanup and `/api/auth/me` verification on reload.
+
+### 2. Dual-Party KYC & Protected Document Vault
+- **Format Validation:** Enforces 12-digit Aadhaar or alphanumeric Passport formatting alongside `.jpg`, `.jpeg`, and `.pdf` proof uploads via `multer`.
+- **Authenticated File Streaming:** Uploaded ID documents are never served statically; every preview or download passes through `GET /api/documents/:filename` with JWT and role authorization.
+- **Interactive Document Console (`LargeDocModal`):** Security officers can zoom, pan, reset canvas, and rotate documents by $90^\circ$ increments during clearance review.
+
+### 3. Compact Digital Boarding-Pass (e-Ticket) Email System
+- **Single-Screen e-Ticket Layout:** Approving a request automatically dispatches a compact, 2-column institutional boarding-pass HTML email (`backend/src/services/passEmail.js`) engineered for mobile and desktop Gmail without vertical scrolling.
+- **Instant Glance Verification:** Displays the **4-digit Gate Passcode** in the email subject line and a high-contrast badge alongside Visitor Name, Group Headcount, Host Resident & Hostel/Room, Purpose, Validity Dates, and a `Scan at Gate` QR code.
+- **Dual-Recipient & Reliable Delivery:** Sends simultaneously to **both** the visitor and host resident via **Brevo HTTPS API** (port 443, bypassing cloud SMTP port blocks) with automatic **Nodemailer SMTP** fallback for local development.
+- **Automated Rejection Notices:** Rejecting a pass emails the exact admin-provided reason and next steps to both parties.
+
+### 4. Widescreen Guard Terminal & Optical QR Scanner 2.0
+- **Zero-Scroll 9-Column Checkpoint Table:** Responsive widescreen layout (`max-w-[1720px]` / `2xl:max-w-[1920px]`) fits Passcode, Visitor, Host Details, Purpose, Clearance, Gate Status, Check-In, Check-Out, and Actions in one desktop view.
+- **Optical Scanning & Fallback:** Multi-camera auto-detection (`Html5Qrcode.getCameras()`) with rear-camera priority on mobile, plus an **Upload QR Image** decoder.
+- **Real-Time Gate Actions:** Queries `GET /api/guard/verify/:value` against MongoDB for 4-digit passcodes, Pass IDs, or 64-character `qrToken` hashes; supports instant Check-In, Check-Out, Overstay Alerts, Walk-In Spot Passes, and RFC-compliant CSV audit export.
+- **Double-Click Protection:** Approval actions lock the active row (`approvingId`) with a loading indicator to prevent duplicate API calls.
+
+### 5. Cross-Platform 1-Click PWA Experience
+- **Early Prompt Capture & Auto-Updates:** Captures `beforeinstallprompt` in `index.html` and registers the Workbox Service Worker immediately (`registerSW({ immediate: true })`) with `autoUpdate` enabled.
+- **In-Card 1-Click Download (`LoginModal` + Header + Footer):** Provides a clean, non-intrusive `Download App` action that triggers the native browser PWA install prompt when available, or downloads a 1-click desktop app launcher (`.url`) with instant visual confirmation.
+
+---
+
+## System Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                             GATEWAY PLATFORM                            │
-│                 [ React 19 + Vite PWA + Google OAuth ]                  │
+│                    FRONTEND (React 19 + Vite 8 PWA)                     │
+│   LoginModal  •  ResidentPortal  •  AdminDesk  •  GuardTerminal  • UI   │
 └────────────────────────────────────┬────────────────────────────────────┘
-                                     │
-                                     ▼
-                       ┌───────────────────────────┐
-                       │      LoginModal.jsx       │
-                       │  (@iitrpr.ac.in SSO +     │
-                       │   1-Click PWA Download)   │
-                       └─────────────┬─────────────┘
-                                     │
-         ┌───────────────────────────┼───────────────────────────┐
-         │                           │                           │
-         ▼                           ▼                           ▼
-┌─────────────────────┐   ┌─────────────────────┐   ┌─────────────────────┐
-│   RESIDENT PORTAL   │   │  ADMIN SECURITY     │   │   GUARD TERMINAL    │
-│ ResidentPortal.jsx  │   │  AdminDesk.jsx      │   │  GuardTerminal.jsx  │
-├─────────────────────┤   ├─────────────────────┤   ├─────────────────────┤
-│ • Visitor & KYC Form│   │ • Pending Queue     │   │ • Optical QR Scanner│
-│ • Group Headcount   │   │ • Approve / Reject  │   │ • Passcode Search   │
-│ • Hostel & Room     │   │ • Blacklist Toggle  │   │ • Check-IN / OUT    │
-│ • ID Proof Upload   │   │ • Live Demographics │   │ • Spot Walk-In Pass │
-│ • Live Pass Preview │   │ • Doc Inspector     │   │ • Overstay & CSV Log│
-└──────────┬──────────┘   └──────────┬──────────┘   └──────────┬──────────┘
-           │                         │                         │
-           └─────────────────────────┼─────────────────────────┘
-                                     │ HTTPS / JWT
+                                     │ HTTPS + Bearer JWT
                                      ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                        EXPRESS REST API (Node.js)                       │
-│     /api/auth  •  /api/visitors  •  /api/passes  •  /api/admin          │
-│     /api/guard  •  /api/documents  •  /api/health                       │
-└───────────────┬─────────────────────────────────────────┬───────────────┘
-                │                                         │
-                ▼                                         ▼
-┌───────────────────────────────┐         ┌───────────────────────────────┐
-│        MongoDB (Atlas)        │         │     Brevo HTTPS / SMTP        │
-│ Users • Visitors • AuditLogs  │         │  Digital Boarding Pass Email  │
-└───────────────────────────────┘         └───────────────────────────────┘
+│                     BACKEND API (Node.js + Express)                     │
+│   /api/auth   •   /api/visitors   •   /api/passes   •   /api/admin      │
+│   /api/guard  •   /api/documents  •   /api/health                       │
+└──────────────┬──────────────────────────────────────────┬───────────────┘
+               │                                          │
+               ▼                                          ▼
+┌──────────────────────────────┐         ┌────────────────────────────────┐
+│        MongoDB Atlas         │         │    Brevo HTTPS API / SMTP      │
+│ Users • Visitors • AuditLogs │         │  e-Ticket QR & Rejection Mail  │
+└──────────────────────────────┘         └────────────────────────────────┘
 ```
 
 ---
 
-## 📦 Component & Module Breakdown
-
-### Frontend (`src/`)
-| File | Responsibility |
-| :--- | :--- |
-| [`src/App.jsx`](src/App.jsx) | Global state controller, JWT session restoration, 10-minute auto-logout timer, widescreen layout shell, header/footer PWA install triggers. |
-| [`src/components/LoginModal.jsx`](src/components/LoginModal.jsx) | Role selector (`Resident`, `Security Admin`, `Security Guard`), resident sub-categories (`Student`, `Faculty`, `Staff`), Roll/Entry No. binding, Google Sign-In, and in-card 1-click PWA `Download App` box. |
-| [`src/components/ResidentPortal.jsx`](src/components/ResidentPortal.jsx) | Visitor pre-registration, Aadhaar/Passport validation, group headcount counter, IIT Ropar hostel selector, ID proof upload, and live pass preview. |
-| [`src/components/AdminDesk.jsx`](src/components/AdminDesk.jsx) | Pre-clearance approval/rejection queue with double-click lock (`approvingId`), group size badges, blacklist security toggle, demographic analytics, and document inspection trigger. |
-| [`src/components/GuardTerminal.jsx`](src/components/GuardTerminal.jsx) | Widescreen 9-column checkpoint table, `html5-qrcode` camera & image scanner, passcode/visitor search, check-in/check-out actions, overstay alerts, spot pass modal, and CSV audit export. |
-| [`src/components/InstallPrompt.jsx`](src/components/InstallPrompt.jsx) | Captures `beforeinstallprompt` early via `window.deferredPwaPrompt` and provides `usePwaInstall()` hook for native install or 1-click `.url` app shortcut download. |
-| [`src/components/Modals.jsx`](src/components/Modals.jsx) | `LargeDocModal` (zoom, pan, $90^\circ$ rotation) and `QrGeneratedModal` (Level-H SVG QR pass display). |
-
-### Backend (`backend/src/`)
-| File / Folder | Responsibility |
-| :--- | :--- |
-| `src/server.js` | Loads environment variables, validates `JWT_SECRET` ($\ge 32$ chars), connects to MongoDB, and starts the Express server with graceful shutdown. |
-| `src/app.js` | Configures `helmet`, `cors` (whitelisting localhost & production frontend), JSON body parsing, `morgan` logging, health check, and API route mounting. |
-| `src/routes/` | Modular route definitions (`authRoutes.js`, `visitorRoutes.js`, `passRoutes.js`, `adminRoutes.js`, `guardRoutes.js`, `documentRoutes.js`). |
-| `src/controllers/` | Business logic for Google OAuth + JWT issuance, visitor CRUD, admin approval/rejection/blacklist, guard verification/spot-passes/CSV export, and protected document streaming. |
-| `src/services/passEmail.js` | Generates QR codes and sends compact 2-column Digital Boarding Pass (approved) and rejection emails to both visitor and host via Brevo HTTPS API or Nodemailer SMTP. |
-
----
-
-## 🔌 API Endpoints Reference
+## API Endpoints Reference
 
 | Method | Endpoint | Access Role | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/health` | Public | Server & MongoDB connection health status |
-| `POST` | `/api/auth/google-login` | Public (Rate-limited) | Verify Google ID token, enforce `@iitrpr.ac.in`, issue JWT |
-| `GET` | `/api/auth/me` | Authenticated | Validate active session & return current user profile |
-| `GET` | `/api/visitors` | Authenticated | List visitor passes scoped to current user / role |
-| `GET` | `/api/visitors/:id` | Authenticated | Fetch single visitor pass details |
-| `POST` | `/api/passes/create-request` | Resident (`student`/`faculty`/`official`) | Submit new visitor pre-approval request with KYC document |
-| `POST` | `/api/passes/send-email/:id` | Resident / Admin | Trigger or resend approved QR pass email |
-| `GET` | `/api/admin/stats` | `admin` | Dashboard statistics & demographic metrics |
-| `GET` | `/api/admin/visitors` | `admin` | List all visitor requests for clearance review |
+| `GET` | `/api/health` | Public | API & MongoDB connection health check |
+| `POST` | `/api/auth/google-login` | Public (Rate-limited) | Verify Google ID token, enforce institutional domain, issue JWT |
+| `GET` | `/api/auth/me` | Authenticated | Validate active session & return user profile |
+| `GET` | `/api/visitors` | Authenticated | List visitor passes scoped to user/role |
+| `GET` | `/api/visitors/:id` | Authenticated | Get single visitor pass details |
+| `POST` | `/api/passes/create-request` | Resident | Submit pre-approval request with KYC document |
+| `POST` | `/api/passes/send-email/:id` | Resident / Admin | Dispatch or resend approved QR pass email |
+| `GET` | `/api/admin/stats` | `admin` | Dashboard counts & demographic breakdown |
+| `GET` | `/api/admin/visitors` | `admin` | List all visitor requests for review |
 | `GET` | `/api/admin/audit-logs` | `admin` | Retrieve security audit trail |
-| `PATCH` | `/api/admin/approve/:id` | `admin` | Approve pending pass, generate QR/passcode, & email pass |
-| `PATCH` | `/api/admin/reject/:id` | `admin` | Reject pass with reason & send rejection email |
+| `PATCH` | `/api/admin/approve/:id` | `admin` | Approve request, generate QR/passcode, & email pass |
+| `PATCH` | `/api/admin/reject/:id` | `admin` | Reject request with reason & notify recipients |
 | `PATCH` | `/api/admin/blacklist/:id` | `admin` | Toggle visitor blacklist status |
 | `GET` | `/api/guard/verify/:value` | `guard`, `admin` | Verify 4-digit passcode, Pass ID, or 64-char `qrToken` |
-| `GET` | `/api/guard/search` | `guard`, `admin` | Search visitors by passcode, name, host, or email |
+| `GET` | `/api/guard/search` | `guard`, `admin` | Search passes by passcode, name, host, or email |
 | `POST` | `/api/guard/spot-pass` | `guard`, `admin` | Issue instant walk-in spot pass with KYC upload |
-| `PATCH` | `/api/guard/gate-status/:visitorId` | `guard`, `admin` | Update gate status (`Inside Campus` / `Completed`) |
-| `POST` | `/api/guard/check-in/:id` | `guard`, `admin` | Shortcut endpoint to mark visitor Check-In |
-| `POST` | `/api/guard/check-out/:id` | `guard`, `admin` | Shortcut endpoint to mark visitor Check-Out |
+| `PATCH` | `/api/guard/gate-status/:visitorId` | `guard`, `admin` | Update Check-In / Check-Out gate status |
+| `POST` | `/api/guard/check-in/:id` | `guard`, `admin` | Mark visitor as `Inside Campus` |
+| `POST` | `/api/guard/check-out/:id` | `guard`, `admin` | Mark visitor as `Completed` |
 | `GET` | `/api/guard/audit.csv` | `guard`, `admin` | Export timestamped perimeter log as CSV |
-| `GET` | `/api/documents/:filename` | Authenticated | Authorized retrieval of uploaded KYC ID documents |
+| `GET` | `/api/documents/:filename` | Authenticated | Authorized KYC document streaming |
 
 ---
 
-## 🛠 Tech Stack & Dependencies
+## Tech Stack
 
-### Frontend
-| Layer | Technology | Version | Purpose |
-| :--- | :--- | :--- | :--- |
-| **UI Framework** | React | `^19.2.8` | Component-based state architecture |
-| **Build Tool** | Vite | `^8.3.0` | Fast HMR and production bundling |
-| **PWA Engine** | `vite-plugin-pwa` | `^2.0.0` | Service worker, precaching, and Web App Manifest |
-| **Styling** | Tailwind CSS | `^3.4.17` | Responsive utility-first styling |
-| **Icons** | Lucide React | `^1.55.0` | Clean vector iconography |
-| **QR Scanner** | `html5-qrcode` | `^2.3.8` | Multi-camera optical QR scanning & image decoding |
-| **QR Generator** | `qrcode.react` | `^4.2.0` | Level-H SVG QR code rendering |
-| **Auth** | `@react-oauth/google` | `^0.13.5` | Google Identity Services OAuth 2.0 |
-| **HTTP Client** | Axios | `^1.20.0` | Backend API communication |
-
-### Backend
-| Layer | Technology | Version | Purpose |
-| :--- | :--- | :--- | :--- |
-| **Runtime & Server** | Express.js (Node.js) | `^4.21.2` | REST API routing & middleware pipeline |
-| **Database** | MongoDB + Mongoose | `^8.9.5` | Persistent storage for users, passes, & audit logs |
-| **Authentication** | `google-auth-library` + `jsonwebtoken` | `^9.15.1` / `^9.0.2` | Google token verification & JWT signing |
-| **Email & QR** | Brevo API / `nodemailer` + `qrcode` | `^6.10.0` / `^1.5.4` | Automated e-Ticket pass delivery & PNG QR generation |
-| **Security & Uploads** | `helmet`, `cors`, `express-rate-limit`, `multer` | Latest | Security headers, origin control, rate limiting, & file handling |
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React `19.x`, Vite `8.x`, Tailwind CSS `3.x`, `vite-plugin-pwa`, Lucide React, Axios |
+| **QR & Auth** | `html5-qrcode`, `qrcode.react`, `@react-oauth/google`, `jwt-decode` |
+| **Backend** | Node.js `>=20`, Express `4.x`, MongoDB + Mongoose `8.x`, `jsonwebtoken`, `google-auth-library` |
+| **Email & Security** | Brevo HTTPS API, Nodemailer, `qrcode`, `multer`, `helmet`, `cors`, `express-rate-limit` |
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 GateWay/
-├── public/
-│   ├── favicon.svg                   # Brand vector icon
-│   ├── apple-touch-icon.png          # iOS home screen icon (180x180)
-│   ├── pwa-192x192.png               # Android/Desktop PWA icon (192x192)
-│   ├── pwa-512x512.png               # Splash screen & desktop icon (512x512)
-│   ├── pwa-maskable-192x192.png      # Android adaptive maskable icon
-│   └── pwa-maskable-512x512.png      # Android adaptive maskable icon
+├── public/                     # PWA icons (192x192, 512x512, maskable, apple-touch-icon, favicon)
 ├── src/
 │   ├── components/
-│   │   ├── LoginModal.jsx            # Institutional SSO + 1-click PWA download
-│   │   ├── ResidentPortal.jsx        # Visitor pre-registration & hostels
-│   │   ├── AdminDesk.jsx             # Security officer approval & analytics
-│   │   ├── GuardTerminal.jsx         # Optical QR scanner & checkpoint logs
-│   │   ├── InstallPrompt.jsx         # Cross-device PWA install hook
-│   │   └── Modals.jsx                # Document inspector & QR pass modal
-│   ├── App.jsx                       # Root state controller & session timer
-│   ├── main.jsx                      # React mount & immediate SW registration
-│   └── index.css                     # Tailwind CSS directives
+│   │   ├── LoginModal.jsx      # Role routing, Google SSO, & 1-click PWA download card
+│   │   ├── ResidentPortal.jsx  # Pre-registration form, hostel binding, & live pass preview
+│   │   ├── AdminDesk.jsx       # Approval queue, double-click lock, blacklist, & analytics
+│   │   ├── GuardTerminal.jsx   # Widescreen checkpoint table, QR scanner, spot pass, & CSV export
+│   │   ├── InstallPrompt.jsx   # usePwaInstall hook for native prompt & 1-click shortcut download
+│   │   └── Modals.jsx          # LargeDocModal (zoom/rotate) & QrGeneratedModal
+│   ├── App.jsx                 # Global state, session timer, header/footer, & layout shell
+│   └── main.jsx                # React mount & immediate Service Worker registration
 ├── backend/
-│   ├── src/
-│   │   ├── config/                   # MongoDB connection setup
-│   │   ├── controllers/              # Route handlers (auth, visitor, admin, guard, pass, docs)
-│   │   ├── middleware/               # JWT auth, role checks, multer upload, error handler
-│   │   ├── models/                   # Mongoose schemas (User, Visitor, AuditLog)
-│   │   ├── routes/                   # Express API routers
-│   │   ├── services/                 # Email service (passEmail.js)
-│   │   ├── utils/                    # Audit logger & HTTP error helpers
-│   │   ├── app.js                    # Express app configuration
-│   │   └── server.js                 # Server bootstrap & graceful shutdown
-│   └── package.json                  # Backend dependencies & scripts
-├── index.html                        # HTML entry with PWA meta & early prompt capture
-├── package.json                      # Frontend dependencies & scripts
-├── tailwind.config.js                # Tailwind configuration
-└── vite.config.js                    # Vite + VitePWA configuration
+│   └── src/
+│       ├── config/             # MongoDB connection
+│       ├── controllers/        # Auth, visitor, pass, admin, guard, & document controllers
+│       ├── middleware/         # JWT verification, RBAC, Multer uploads, & error handler
+│       ├── models/             # User, Visitor, & AuditLog Mongoose schemas
+│       ├── routes/             # Express route modules
+│       ├── services/           # passEmail.js (compact e-Ticket & rejection email engine)
+│       ├── utils/              # Audit logger & HTTP error helpers
+│       ├── app.js              # Helmet, CORS, rate limiting, & API route mounting
+│       └── server.js           # Environment validation & server bootstrap
+├── index.html                  # PWA meta tags & early beforeinstallprompt listener
+├── package.json                # Frontend dependencies & scripts
+└── vite.config.js              # Vite & VitePWA manifest/workbox configuration
 ```
 
 ---
 
-## 💻 Local Development Setup
+## Local Development Setup
 
-### 1. Prerequisites
-- **Node.js**: `v20.0.0` or higher
-- **npm**: `v10.0.0` or higher
-- **MongoDB**: Local instance or MongoDB Atlas connection string
+### Prerequisites
+- **Node.js** `>= 20.0.0` and **npm** `>= 10.0.0`
+- **MongoDB** (local instance or MongoDB Atlas)
+- **Google OAuth 2.0 Client ID**
 
-### 2. Clone & Install Dependencies
+### 1. Clone & Install
 ```bash
-git clone https://github.com/anweshaaroy/GateWay.git
+git clone <repository-url>
 cd GateWay
-
-# Install frontend dependencies
 npm install
-
-# Install backend dependencies
-cd backend
-npm install
-cd ..
+cd backend && npm install && cd ..
 ```
 
-### 3. Environment Configuration
+### 2. Environment Variables
 
-**Frontend (`.env` in root `GateWay/`):**
+**Frontend (`.env` in project root):**
 ```env
 VITE_BACKEND_URL=http://localhost:5000/api
 VITE_GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
@@ -236,73 +178,50 @@ VITE_GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
 ```env
 PORT=5000
 NODE_ENV=development
-MONGODB_URI=mongodb+srv://<user>:<password>@cluster.mongodb.net/gateway
-JWT_SECRET=your_random_secret_with_at_least_32_characters
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_random_secret_at_least_32_characters
 JWT_EXPIRES_IN=1d
 CLIENT_URL=http://localhost:5173
 
-# Google Institutional Auth & Role Whitelists
 GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
 ALLOWED_INSTITUTIONAL_DOMAINS=iitrpr.ac.in
 REQUIRE_WORKSPACE_HOSTED_DOMAIN=true
 GOOGLE_ADMIN_EMAIL=admin@iitrpr.ac.in
 GOOGLE_GUARD_EMAIL=guard@iitrpr.ac.in
 
-# Email Delivery (Brevo HTTPS API recommended for production, SMTP fallback for local)
 BREVO_API_KEY=your_brevo_api_key
-BREVO_SENDER_EMAIL=sender@example.com
+BREVO_SENDER_EMAIL=noreply@example.com
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_SECURE=false
-SMTP_USER=your_email@iitrpr.ac.in
-SMTP_PASS=your_app_password
+SMTP_USER=your_smtp_user
+SMTP_PASS=your_smtp_app_password
 ```
 
-### 4. Run Locally
-Open two terminals:
-
-**Terminal 1 — Backend API:**
+### 3. Run Locally
 ```bash
-cd backend
+# Terminal 1 — Backend API (http://localhost:5000)
+cd backend && npm run dev
+
+# Terminal 2 — Frontend PWA (http://localhost:5173)
 npm run dev
 ```
-*(Runs at `http://localhost:5000`)*
-
-**Terminal 2 — Frontend PWA:**
-```bash
-npm run dev
-```
-*(Runs at `http://localhost:5173`)*
 
 ---
 
-## 🚀 Production Deployment
+## Production Deployment
 
-### Frontend (Cloudflare Pages / Workers)
-- **Live URL:** [`https://gateway.iitrpr-portal.workers.dev`](https://gateway.iitrpr-portal.workers.dev)
-- **Auto-Deployment:** Connected to GitHub branch `main`. Pushing to `main` triggers an automatic build and deployment.
-- **Manual CLI Deploy:**
+- **Frontend (Cloudflare Pages / Workers):** Connected to `main` for automatic builds, or deploy manually:
   ```powershell
   npm run build
   npx wrangler pages deploy dist --project-name gateway-iitrpr
   ```
-
-### Backend (Render Web Service)
-- **Live API:** [`https://gateway-eyqt.onrender.com/api`](https://gateway-eyqt.onrender.com/api)
-- **Auto-Deployment:** Connected to GitHub branch `main`. Pushing commits to `main` automatically redeploys the Express backend.
+- **Backend (Render Web Service):** Connected to `main` with `backend/` as the root directory and `npm start` as the start command.
 
 ---
 
-## 🔒 Security & Privacy Standards
+## Security & Privacy
 
-- **Authenticated Document Streaming:** Uploaded KYC files are stored outside static web roots and served only via `/api/documents/:filename` after JWT and role verification.
-- **ID Redaction & Input Validation:** Sensitive national identification numbers are masked on pass persistence, and uploads are restricted to `.jpg`, `.jpeg`, and `.pdf`.
-- **Rate Limiting & Security Headers:** Authentication routes are protected by `express-rate-limit` (40 requests / 15 min) alongside `helmet` HTTP security headers and strict CORS origin allowlisting.
-- **Cryptographic Tokens:** QR passes embed 64-character hexadecimal `qrToken` hashes paired with 4-digit gate passcodes.
-
----
-
-## 👥 Contributors
-
-- **Anwesha Roy** ([@anweshaaroy](https://github.com/anweshaaroy)) — *Project Architecture, Institutional SSO (`LoginModal.jsx`), Resident Sponsorship Portal & Family Headcount (`ResidentPortal.jsx`), Security Admin Clearance Desk (`AdminDesk.jsx`), Automated Email Pass System, Cloudflare CI/CD Deployment*
-- **Kirti Kumari** ([@kirtikumari2004](https://github.com/kirtikumari2004)) — *Guard Checkpoint Terminal (`GuardTerminal.jsx`), Hardware Optical QR Scanner 2.0, Document Inspection & Pass QR Engines (`Modals.jsx`), Cross-Device PWA Installer (`InstallPrompt.jsx`)*
+- **Zero Static Document Exposure:** KYC files are stored outside public directories and streamed only via JWT-authenticated `/api/documents/:filename` endpoints.
+- **Data Minimization & Sanitization:** National ID numbers are masked on persistence; uploads are restricted to `.jpg`, `.jpeg`, and `.pdf`.
+- **Hardened HTTP Layer:** Protected by `helmet` headers, strict CORS allowlisting, `express-rate-limit` on authentication routes (40 requests / 15 min), and 64-character cryptographic `qrToken` hashes.
